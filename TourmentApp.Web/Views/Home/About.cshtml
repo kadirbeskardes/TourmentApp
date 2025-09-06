@@ -1,0 +1,33 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using TourmentApp.Web.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = Localizer["About Page"];
+}
+<h1 class="mt-4">@Localizer["About Page"]</h1>
+
+<div class="card mt-3">
+    <div class="card-body">
+        <h5 class="card-title">@Localizer["What is TourmentApp?"]</h5>
+        <p class="card-text">@Localizer["TourmentApp is a platform designed to help you organize and run various types of tournaments. Whether it's for fun, competition, or decision-making, our intuitive interface makes the process simple and enjoyable."]</p>
+        <p class="card-text">@Localizer["Our goal is to provide a seamless experience for creating, managing, and playing through different options to find the best one."]</p>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-body">
+        <h5 class="card-title">@Localizer["Key Features"]</h5>
+        <ul>
+            <li>@Localizer["Easy Test Creation"]</li>
+            <li>@Localizer["Randomized Option Matching"]</li>
+            <li>@Localizer["Detailed Statistics"]</li>
+            <li>@Localizer["User-friendly Interface"]</li>
+        </ul>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">@Localizer["Back to Home"]</a>
+</div>

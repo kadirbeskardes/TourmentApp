@@ -1,0 +1,495 @@
+@model TourmentApp.Core.Round
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using TourmentApp.Web.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+
+@if (Model != null)
+{
+    <div class="round-container" data-test-id="@Model.TestId" data-round-id="@Model.Id">
+        <div class="vs-badge">@Localizer["VS"]</div>
+
+        <div class="options-grid">
+            <div class="option-card" data-option-id="@Model.Option1Id">
+                <div class="option-content">
+                    @if (Model.Option1.ImageData != null && Model.Option1.ImageData.Length > 0)
+                    {
+                        <div class="option-image-container">
+                            <img src="data:image;base64,@Convert.ToBase64String(Model.Option1.ImageData)" class="option-image" alt="@Model.Option1.Text" />
+                            <div class="image-overlay"></div>
+                        </div>
+                    }
+                    <div class="option-details">
+                        <h3 class="option-title">@Model.Option1.Text</h3>
+                        <button class="select-option-btn" data-option-id="@Model.Option1Id">
+                            <span>@Localizer["Select This"]</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-card" data-option-id="@Model.Option2Id">
+                <div class="option-content">
+                    @if (Model.Option2.ImageData != null && Model.Option2.ImageData.Length > 0)
+                    {
+                        <div class="option-image-container">
+                            <img src="data:image;base64,@Convert.ToBase64String(Model.Option2.ImageData)" class="option-image" alt="@Model.Option2.Text" />
+                            <div class="image-overlay"></div>
+                        </div>
+                    }
+                    <div class="option-details">
+                        <h3 class="option-title">@Model.Option2.Text</h3>
+                        <button class="select-option-btn" data-option-id="@Model.Option2Id">
+                            <span>@Localizer["Select This"]</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="completion-screen">
+        <div class="confetti"></div>
+        <div class="completion-content">
+            <div class="trophy-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <h2>@Localizer["Test Complete!"]</h2>
+            <p>@Localizer["Congratulations! You have completed the test."]</p>
+            <div class="completion-buttons">
+                <a asp-controller="Test" asp-action="Index" class="btn btn-primary">
+                    <i class="fas fa-list me-2"></i> @Localizer["Back to Test List"]
+                </a>
+                <a asp-controller="Test" asp-action="Details" asp-route-id="@ViewBag.TestId" class="btn btn-outline-primary">
+                    <i class="fas fa-info-circle me-2"></i> @Localizer["View Test Details"]
+                </a>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    :root {
+        --primary: #8a2be2;
+        --secondary: #4a1e9e;
+        --accent: #ff3864;
+        --dark: #1a1a2e;
+        --darker: #0d0d1a;
+        --light: #f0f0f5;
+        --success: #00cc99;
+        --card-bg: rgba(26, 26, 46, 0.7);
+    }
+
+    .round-container {
+        position: relative;
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .vs-badge {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(135deg, var(--accent), var(--primary));
+        color: white;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        font-weight: 800;
+        z-index: 10;
+        box-shadow: 0 5px 20px rgba(255, 56, 100, 0.5);
+        animation: pulse 2s infinite;
+    }
+
+    .options-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        position: relative;
+        z-index: 5;
+    }
+
+    .option-card {
+        perspective: 1000px;
+        height: 500px;
+    }
+
+    .option-content {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .option-card:hover .option-content {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(138, 43, 226, 0.3);
+    }
+
+    .option-image-container {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        overflow: hidden;
+    }
+
+    .option-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+
+    .option-card:hover .option-image {
+        transform: scale(1.05);
+    }
+
+    .image-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to top, rgba(13, 13, 26, 0.9) 0%, transparent 100%);
+        opacity: 0.7;
+        transition: opacity 0.3s;
+    }
+
+    .option-card:hover .image-overlay {
+        opacity: 0.5;
+    }
+
+    .option-details {
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+        height: 200px;
+    }
+
+    .option-title {
+        color: var(--light);
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        text-align: center;
+        flex-grow: 1;
+    }
+
+    .select-option-btn {
+        background: linear-gradient(45deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 12px 25px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: auto;
+    }
+
+        .select-option-btn:hover {
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+        }
+
+        .select-option-btn:active {
+            transform: translateY(0);
+        }
+
+    .completion-screen {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 70vh;
+        overflow: hidden;
+    }
+
+    .confetti {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        z-index: -1;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='1' fill='%238a2be2' opacity='0.5'/%3E%3C/svg%3E");
+        opacity: 0.3;
+    }
+
+    .completion-content {
+        text-align: center;
+        background: var(--card-bg);
+        padding: 50px;
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        max-width: 600px;
+        width: 90%;
+        animation: scaleIn 0.8s;
+    }
+
+    .trophy-icon {
+        font-size: 5rem;
+        color: gold;
+        margin-bottom: 20px;
+        animation: bounce 1s infinite alternate;
+    }
+
+    .completion-content h2 {
+        color: var(--light);
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        background: linear-gradient(45deg, var(--primary), var(--accent));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .completion-content p {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+    }
+
+    .completion-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+        .completion-buttons .btn {
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .completion-buttons .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: none;
+        }
+
+            .completion-buttons .btn-primary:hover {
+                background: linear-gradient(45deg, var(--secondary), var(--primary));
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+            }
+
+        .completion-buttons .btn-outline-primary {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            background: transparent;
+        }
+
+            .completion-buttons .btn-outline-primary:hover {
+                background: var(--primary);
+                color: white;
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+            }
+
+    @@keyframes pulse {
+        0%
+
+    {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 5px 20px rgba(255, 56, 100, 0.5);
+    }
+
+    50% {
+        transform: translate(-50%, -50%) scale(1.1);
+        box-shadow: 0 8px 25px rgba(255, 56, 100, 0.7);
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 5px 20px rgba(255, 56, 100, 0.5);
+    }
+
+    }
+
+    @@keyframes scaleIn {
+        from
+
+    {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    }
+
+    @@keyframes bounce {
+        from
+
+    {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(-15px);
+    }
+
+    }
+
+    @@media (max-width: 992px) {
+        .options-grid
+
+    {
+        gap: 30px;
+    }
+
+    .option-card {
+        height: 450px;
+    }
+
+    .option-image-container {
+        height: 250px;
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .options-grid
+
+    {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .vs-badge {
+        top: auto;
+        bottom: -20px;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+
+    .completion-buttons {
+        flex-direction: column;
+    }
+
+    }
+
+    @@media (max-width: 576px) {
+        .round-container
+
+    {
+        padding: 10px;
+    }
+
+    .option-card {
+        height: 400px;
+    }
+
+    .option-image-container {
+        height: 200px;
+    }
+
+    .option-details {
+        padding: 20px;
+    }
+
+    .completion-content {
+        padding: 30px 20px;
+    }
+
+        .completion-content h2 {
+            font-size: 2rem;
+        }
+
+    }</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const optionCards = document.querySelectorAll('.option-card');
+        optionCards.forEach(card => {
+            card.addEventListener('mousemove', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const angleY = (x - centerX) / 25;
+                const angleX = (centerY - y) / 25;
+
+                this.querySelector('.option-content').style.transform = `perspective(1000px) rotateY(${angleY}deg) rotateX(${angleX}deg) translateY(-10px)`;
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.querySelector('.option-content').style.transform = '';
+            });
+        });
+
+        const selectButtons = document.querySelectorAll('.select-option-btn');
+        selectButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 200);
+            });
+        });
+
+        const confetti = document.querySelector('.confetti');
+        if (confetti) {
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.width = Math.random() * 10 + 5 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = `linear-gradient(45deg, var(--primary), var(--accent))`;
+                particle.style.borderRadius = '50%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.opacity = Math.random() * 0.7 + 0.3;
+
+                confetti.appendChild(particle);
+
+                const duration = Math.random() * 5 + 5;
+                const xMovement = Math.random() * 100 - 50;
+                const yMovement = Math.random() * 100 - 50;
+
+                particle.animate([
+                    { transform: 'translate(0, 0)', opacity: 0 },
+                    { transform: `translate(${xMovement}vw, ${yMovement}vh)`, opacity: 1 },
+                    { transform: `translate(${xMovement * 1.5}vw, ${yMovement * 1.5}vh)`, opacity: 0 }
+                ], {
+                    duration: duration * 1000,
+                    iterations: Infinity,
+                    easing: 'ease-out'
+                });
+            }
+        }
+    });
+</script>

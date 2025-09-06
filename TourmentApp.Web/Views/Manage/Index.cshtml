@@ -1,0 +1,35 @@
+@model TourmentApp.Core.User
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["Manage Profile"];
+}
+
+<h2 class="mt-4">@Localizer["Manage Profile"]</h2>
+
+<div class="card mt-3">
+    <div class="card-header">
+        @Localizer["User Information"]
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">
+                @Localizer["Username"]
+            </dt>
+            <dd class="col-sm-9">
+                @Model.Username
+            </dd>
+            <dt class="col-sm-3">
+                @Localizer["User ID"]
+            </dt>
+            <dd class="col-sm-9">
+                @Model.Id
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">@Localizer["Back to Home"]</a>
+</div>

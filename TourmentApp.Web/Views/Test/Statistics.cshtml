@@ -1,0 +1,43 @@
+@model TourmentApp.Core.StatisticsViewModel
+
+@{
+    ViewData["Title"] = "Test Statistics";
+}
+
+<h2>Statistics for @Model.Test.Name</h2>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-2">
+            Total Plays:
+        </dt>
+        <dd class="col-sm-10">
+            @Model.PlayCount
+        </dd>
+        <dt class="col-sm-2">
+            Option Selection Counts:
+        </dt>
+        <dd class="col-sm-10">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Option</th>
+                        <th>Selections</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.OptionSelectionCounts)
+                    {
+                        <tr>
+                            <td>@entry.Key</td>
+                            <td>@entry.Value</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Details" asp-route-id="@Model.Test.Id">Back to Test Details</a>
+</div>

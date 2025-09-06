@@ -1,0 +1,21 @@
+@model TourmentApp.Core.Test
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using TourmentApp.Web.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = Localizer["Play Test"];
+}
+
+<h2>@Model.Name</h2>
+
+<div id="matchup-container">
+    
+</div>
+
+@section Scripts {
+    <script>
+        initializePlayScreen(@Model.Id);
+    </script>
+}

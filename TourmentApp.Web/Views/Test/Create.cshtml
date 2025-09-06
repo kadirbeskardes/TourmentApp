@@ -1,0 +1,93 @@
+@model TourmentApp.Web.Models.CreateTestViewModel
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using TourmentApp.Web.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = Localizer["Create Test"];
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h2 class="card-header text-center">@Localizer["Create a New Tourment"]</h2>
+            <div class="card-body">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div class="form-group mb-4">
+                        <label asp-for="Name" class="form-label">@Localizer["Test Name"]</label>
+                        <input asp-for="Name" class="form-control form-control-lg" placeholder='@Localizer["e.g., Best Action Movie"]' />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label asp-for="Description" class="form-label">@Localizer["Description"]</label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder='@Localizer["e.g., A tournament to decide the greatest action movie of all time."]'></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <h3 class="mt-4 text-center">@Localizer["Options"]</h3>
+                    <p class="text-center text-muted mb-3">@Localizer["Add at least two options to start the tourment."]</p>
+                    <div id="options-container" class="mb-3"></div>
+
+                    <div class="d-grid gap-2">
+                        <button type="button" id="add-option" class="btn btn-outline-secondary">@Localizer["Add Option"]</button>
+                    </div>
+
+                    <hr class="my-4" />
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-outline-light me-md-2">@Localizer["Back to List"]</a>
+                        <button type="submit" class="btn btn-primary">@Localizer["Create Test"]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            let optionIndex = 0;
+
+            function addOption() {
+                let container = $('#options-container');
+                let newOption = `
+                    <div class="option-entry card mb-3">
+                        <div class="card-body">
+                            <div class="form-group mb-3">
+                                <label class="form-label">@Localizer["Option Text"]</label>
+                                <input type="text" name="Options[${optionIndex}].Text" class="form-control" required />
+                            </div>
+                            <div class="form-group mb-3">
+                                <label class="form-label">@Localizer["Option Image"]</label>
+                                <input type="file" name="Options[${optionIndex}].Image" class="form-control" />
+                            </div>
+                            <button type="button" class="btn btn-danger btn-sm remove-option">@Localizer["Remove"]</button>
+                        </div>
+                    </div>`;
+                container.append(newOption);
+                optionIndex++;
+            }
+
+            // Add initial two options
+            addOption();
+            addOption();
+
+            $('#add-option').click(function () {
+                addOption();
+            });
+
+            // Remove option functionality
+            $(document).on('click', '.remove-option', function () {
+                $(this).closest('.option-entry').remove();
+                
+                $('#options-container .option-entry').each(function(index) {
+                    $(this).find('input[name^="Options["]').each(function() {
+                        this.name = this.name.replace(/Options\[\d+\]/, `Options[${index}]`);
+                    });
+                });
+            });
+        });
+    </script>
+}

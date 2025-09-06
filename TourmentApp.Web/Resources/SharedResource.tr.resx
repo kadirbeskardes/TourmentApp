@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Home" xml:space="preserve">
+    <value>Ana Sayfa</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Gizlilik</value>
+  </data>
+  <data name="Tests" xml:space="preserve">
+    <value>Testler</value>
+  </data>
+  <data name="Welcome to TourmentApp!" xml:space="preserve">
+    <value>TourmentApp'e Hoş Geldiniz!</value>
+  </data>
+  <data name="Create and manage your tournaments with ease. Let the best options win!" xml:space="preserve">
+    <value>Turnuvalarınızı kolayca oluşturun ve yönetin. En iyi seçenekler kazansın!</value>
+  </data>
+  <data name="Start by creating a new test or explore existing ones." xml:space="preserve">
+    <value>Yeni bir test oluşturarak başlayın veya mevcut testleri keşfedin.</value>
+  </data>
+  <data name="Create New Test" xml:space="preserve">
+    <value>Yeni Test Oluştur</value>
+  </data>
+  <data name="View All Tests" xml:space="preserve">
+    <value>Tüm Testleri Görüntüle</value>
+  </data>
+  <data name="What is TourmentApp?" xml:space="preserve">
+    <value>TourmentApp Nedir?</value>
+  </data>
+  <data name="TourmentApp is a platform designed to help you organize and run various types of tournaments. Whether it's for fun, competition, or decision-making, our intuitive interface makes the process simple and enjoyable." xml:space="preserve">
+    <value>TourmentApp, çeşitli turnuvaları düzenlemenize ve yürütmenize yardımcı olmak için tasarlanmış bir platformdur. Eğlence, rekabet veya karar verme amaçlı olsun, sezgisel arayüzümüz süreci basit ve keyifli hale getirir.</value>
+  </data>
+  <data name="Key Features" xml:space="preserve">
+    <value>Temel Özellikler</value>
+  </data>
+  <data name="Easy Test Creation" xml:space="preserve">
+    <value>Kolay Test Oluşturma</value>
+  </data>
+  <data name="Randomized Option Matching" xml:space="preserve">
+    <value>Rastgele Seçenek Eşleştirme</value>
+  </data>
+  <data name="Detailed Statistics" xml:space="preserve">
+    <value>Detaylı İstatistikler</value>
+  </data>
+  <data name="User-friendly Interface" xml:space="preserve">
+    <value>Kullanıcı Dostu Arayüz</value>
+  </data>
+  <data name="May the best option win!" xml:space="preserve">
+    <value>En iyi seçenek kazansın!</value>
+  </data>
+  <data name="Recently Created Tests" xml:space="preserve">
+    <value>Son Oluşturulan Testler</value>
+  </data>
+  <data name="No recent tests available. Why not create one?" xml:space="preserve">
+    <value>Yakın zamanda oluşturulmuş test yok. Neden bir tane oluşturmuyorsunuz?</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Detaylar</value>
+  </data>
+  <data name="Play" xml:space="preserve">
+    <value>Oyna</value>
+  </data>
+  <data name="Test Details" xml:space="preserve">
+    <value>Test Detayları</value>
+  </data>
+  <data name="Test Information" xml:space="preserve">
+    <value>Test Bilgileri</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Seçenekler</value>
+  </data>
+  <data name="Start Test" xml:space="preserve">
+    <value>Testi Başlat</value>
+  </data>
+  <data name="Share Test" xml:space="preserve">
+    <value>Testi Paylaş</value>
+  </data>
+  <data name="Back to List" xml:space="preserve">
+    <value>Listeye Geri Dön</value>
+  </data>
+  <data name="Create Test" xml:space="preserve">
+    <value>Test Oluştur</value>
+  </data>
+  <data name="Option Text" xml:space="preserve">
+    <value>Seçenek Metni</value>
+  </data>
+  <data name="Option Image" xml:space="preserve">
+    <value>Seçenek Görseli</value>
+  </data>
+  <data name="Add Option" xml:space="preserve">
+    <value>Seçenek Ekle</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Tests" xml:space="preserve">
+    <value>Testler</value>
+  </data>
+  <data name="Test Name" xml:space="preserve">
+    <value>Test Adı</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Açıklama</value>
+  </data>
+  <data name="Test Details" xml:space="preserve">
+    <value>Test Detayları</value>
+  </data>
+  <data name="Play Test" xml:space="preserve">
+    <value>Testi Oyna</value>
+  </data>
+  <data name="VS" xml:space="preserve">
+    <value>VS</value>
+  </data>
+  <data name="Select This" xml:space="preserve">
+    <value>Bunu Seç</value>
+  </data>
+  <data name="Test Complete!" xml:space="preserve">
+    <value>Test Tamamlandı!</value>
+  </data>
+  <data name="Congratulations! You have completed the test." xml:space="preserve">
+    <value>Tebrikler! Testi tamamladınız.</value>
+  </data>
+  <data name="Back to Test List" xml:space="preserve">
+    <value>Test Listesine Geri Dön</value>
+  </data>
+  <data name="View Test Details" xml:space="preserve">
+    <value>Test Detaylarını Görüntüle</value>
+  </data>
+  <data name="Privacy Policy" xml:space="preserve">
+    <value>Gizlilik Politikası</value>
+  </data>
+  <data name="Use this page to detail your site's privacy policy." xml:space="preserve">
+    <value>Sitenizin gizlilik politikasını detaylandırmak için bu sayfayı kullanın.</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Hata</value>
+  </data>
+  <data name="An error occurred while processing your request." xml:space="preserve">
+    <value>İsteğiniz işlenirken bir hata oluştu.</value>
+  </data>
+  <data name="Request ID:" xml:space="preserve">
+    <value>İstek Kimliği:</value>
+  </data>
+  <data name="Development Mode" xml:space="preserve">
+    <value>Geliştirme Modu</value>
+  </data>
+  <data name="Swapping to &lt;strong&gt;Development&lt;/strong&gt; environment will display more detailed information about the error that occurred." xml:space="preserve">
+    <value>&lt;strong&gt;Geliştirme&lt;/strong&gt; ortamına geçmek, oluşan hata hakkında daha ayrıntılı bilgi gösterecektir.</value>
+  </data>
+  <data name="The Development environment shouldn't be enabled for deployed applications." xml:space="preserve">
+    <value>Geliştirme ortamı dağıtılan uygulamalar için etkinleştirilmemelidir.</value>
+  </data>
+  <data name="It can result in displaying sensitive information from exceptions to end users." xml:space="preserve">
+    <value>Son kullanıcılara istisnalardan hassas bilgilerin gösterilmesine neden olabilir.</value>
+  </data>
+  <data name="For local debugging, enable the &lt;strong&gt;Development&lt;/strong&gt; environment by setting the &lt;strong&gt;ASPNETCORE_ENVIRONMENT&lt;/strong&gt; environment variable to &lt;strong&gt;Development&lt;/strong&gt;" xml:space="preserve">
+    <value>Yerel hata ayıklama için, &lt;strong&gt;ASPNETCORE_ENVIRONMENT&lt;/strong&gt; ortam değişkenini &lt;strong&gt;Development&lt;/strong&gt; olarak ayarlayarak &lt;strong&gt;Geliştirme&lt;/strong&gt; ortamını etkinleştirin</value>
+  </data>
+  <data name="and restarting the app." xml:space="preserve">
+    <value>ve uygulamayı yeniden başlatın.</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Giriş Yap</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Kullanıcı Adı</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Şifre</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Kayıt Ol</value>
+  </data>
+  <data name="Confirm Password" xml:space="preserve">
+    <value>Şifreyi Onayla</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>Yönet</value>
+  </data>
+  <data name="Hello" xml:space="preserve">
+    <value>Merhaba</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Çıkış Yap</value>
+  </data>
+  <data name="Manage Profile" xml:space="preserve">
+    <value>Profili Yönet</value>
+  </data>
+  <data name="User Information" xml:space="preserve">
+    <value>Kullanıcı Bilgileri</value>
+  </data>
+  <data name="User ID" xml:space="preserve">
+    <value>Kullanıcı Kimliği</value>
+  </data>
+  <data name="Back to Home" xml:space="preserve">
+    <value>Ana Sayfaya Geri Dön</value>
+  </data>
+  <data name="Test created successfully!" xml:space="preserve">
+    <value>Test başarıyla oluşturuldu!</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>Hakkında</value>
+  </data>
+  <data name="About Page" xml:space="preserve">
+    <value>Hakkında Sayfası</value>
+  </data>
+  <data name="Our goal is to provide a seamless experience for creating, managing, and playing through different options to find the best one." xml:space="preserve">
+    <value>Amacımız, en iyi seçeneği bulmak için farklı seçenekler oluşturma, yönetme ve oynama konusunda sorunsuz bir deneyim sunmaktır.</value>
+  </data>
+  <data name="An error occurred while creating the test: " xml:space="preserve">
+    <value>Test oluşturulurken bir hata oluştu: </value>
+  </data>
+</root>
