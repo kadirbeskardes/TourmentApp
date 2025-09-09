@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Microsoft.Extensions.Localization
 @using TourmentApp.Web.Resources
+@using System.Security.Claims
 @inject IStringLocalizer<SharedResource> Localizer
 
 @{
@@ -9,57 +10,422 @@
     var playUrl = Url.Action("Index", "Play", new { slug = Model.Slug }, Context.Request.Scheme);
 }
 
-<h2 class="mt-4">@Model.Name</h2>
-
-<div class="card mt-3">
-    <div class="card-header">
-        @Localizer["Test Information"]
+<div class="test-detail-container">
+    <div class="test-header">
+        <h1>@Model.Name</h1>
+        <p class="test-description">@Model.Description</p>
     </div>
-    <div class="card-body">
-        <h4 class="card-title">@Model.Description</h4>
-        <hr />
-        <dl class="row">
-            <dt class="col-sm-2">
-                @Localizer["Options"]
-            </dt>
-            <dd class="col-sm-10">
-                <div class="row">
-                    @foreach (var option in Model.Options)
-                    {
-                        <div class="col-md-4 mb-3">
-                            <div class="card h-100">
-                                @if (option.ImageData != null && option.ImageData.Length > 0)
-                                {
-                                    <img src="data:image;base64,@Convert.ToBase64String(option.ImageData)" class="card-img-top" alt="@option.Text" style="object-fit: cover; height: 200px;" />
-                                }
-                                <div class="card-body d-flex flex-column">
-                                    <p class="card-text">@option.Text</p>
+
+    <div class="test-content">
+        <div class="options-section">
+            <h2><i class="fas fa-list-ol me-2"></i> @Localizer["Options"]</h2>
+            <div class="options-grid">
+                @foreach (var option in Model.Options)
+                {
+                    <div class="option-card">
+                        <div class="option-image-container">
+                            @if (option.ImageData != null && option.ImageData.Length > 0)
+                            {
+                                <img src="data:image;base64,@Convert.ToBase64String(option.ImageData)" class="option-image" alt="@option.Text" />
+                                <div class="image-overlay"></div>
+                            }
+                            else
+                            {
+                                <div class="option-placeholder">
+                                    <i class="fas fa-image"></i>
                                 </div>
-                            </div>
+                            }
                         </div>
-                    }
-                </div>
-            </dd>
-        </dl>
+                        <div class="option-details">
+                            <h3 class="option-title">@option.Text</h3>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a asp-controller="Play" asp-action="Index" asp-route-slug="@Model.Slug" class="btn btn-primary start-test-btn">
+                <i class="fas fa-play-circle me-2"></i> @Localizer["Start Test"]
+            </a>
+            <button type="button" class="btn btn-secondary share-test-btn" id="shareTestButton" data-play-url="@playUrl">
+                <i class="fas fa-share-alt me-2"></i> @Localizer["Share Test"]
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i> @Localizer["Back to List"]
+            </a>
+
+            @if (User.Identity.IsAuthenticated && Model.CreatorUserId.ToString() == User.FindFirstValue(ClaimTypes.NameIdentifier))
+            {
+                <form asp-action="Delete" asp-route-slug="@Model.Slug" method="post" class="delete-form" onsubmit="return confirm('@Localizer["Are you sure you want to delete this test?"]');">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash-alt me-2"></i> @Localizer["Delete"]
+                    </button>
+                </form>
+            }
+        </div>
     </div>
 </div>
 
-<div class="mt-4">
-    <a asp-controller="Play" asp-action="Index" asp-route-slug="@Model.Slug" class="btn btn-success">@Localizer["Start Test"]</a>
-    <button type="button" class="btn btn-primary" id="shareTestButton" data-play-url="@playUrl">@Localizer["Share Test"]</button>
-    <a asp-action="Index" class="btn btn-secondary">@Localizer["Back to List"]</a>
+<!-- Share Modal -->
+<div class="modal fade" id="shareModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["Share Test"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["CloseButton"]"></button>
+            </div>
+            <div class="modal-body">
+                <p>@Localizer["Copy the link below to share this test with others:"]</p>
+                <div class="input-group">
+                    <input type="text" class="form-control share-url-input" id="shareUrlInput" value="@playUrl" readonly>
+                    <button class="btn btn-primary copy-btn" type="button" id="copyUrlBtn">
+                        <i class="fas fa-copy"></i> @Localizer["Copy"]
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 @section Scripts {
     <script>
-        document.getElementById('shareTestButton').addEventListener('click', function() {
-            var playUrl = this.getAttribute('data-play-url');
-            navigator.clipboard.writeText(playUrl).then(function() {
-                alert('Test link copied to clipboard: ' + playUrl);
-            }).catch(function(err) {
-                console.error('Could not copy text: ', err);
-                alert('Failed to copy link. Please copy manually: ' + playUrl);
+        document.addEventListener('DOMContentLoaded', function() {
+            // Share button functionality
+            const shareButton = document.getElementById('shareTestButton');
+            const shareModal = new bootstrap.Modal(document.getElementById('shareModal'));
+            const copyBtn = document.getElementById('copyUrlBtn');
+            const shareUrlInput = document.getElementById('shareUrlInput');
+
+            shareButton.addEventListener('click', function() {
+                shareModal.show();
+            });
+
+            copyBtn.addEventListener('click', function() {
+                shareUrlInput.select();
+                navigator.clipboard.writeText(shareUrlInput.value).then(function() {
+                    // Show feedback
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> @Localizer["Copied"]';
+                    copyBtn.classList.add('copied');
+
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalText;
+                        copyBtn.classList.remove('copied');
+                    }, 2000);
+                }).catch(function(err) {
+                    console.error('Could not copy text: ', err);
+                    alert('@Localizer["FailedToCopyLink"] ' + shareUrlInput.value);
+                });
+            });
+
+            // Option card animations
+            const optionCards = document.querySelectorAll('.option-card');
+            optionCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
             });
         });
     </script>
 }
+
+<style>
+    :root {
+        --primary: #8a2be2;
+        --secondary: #4a1e9e;
+        --accent: #ff3864;
+        --dark: #1a1a2e;
+        --darker: #0d0d1a;
+        --light: #f0f0f5;
+        --success: #00cc99;
+        --card-bg: rgba(26, 26, 46, 0.7);
+    }
+
+    /* Main Container */
+    .test-detail-container {
+        min-height: 100vh;
+        padding: 40px 20px;
+        background: linear-gradient(135deg, var(--darker), var(--dark));
+        color: var(--light);
+    }
+
+    /* Test Header */
+    .test-header {
+        text-align: center;
+        margin-bottom: 50px;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+        .test-header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+        }
+
+    .test-description {
+        font-size: 1.3rem;
+        opacity: 0.9;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    /* Test Content */
+    .test-content {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Options Section */
+    .options-section {
+        margin-bottom: 50px;
+    }
+
+        .options-section h2 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+    .options-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+
+    /* Option Card */
+    .option-card {
+        background: var(--card-bg);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s;
+        animation: slideInUp 0.6s forwards;
+        opacity: 0;
+    }
+
+        .option-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(138, 43, 226, 0.3);
+        }
+
+    .option-image-container {
+        position: relative;
+        width: 100%;
+        height: 200px;
+        overflow: hidden;
+    }
+
+    .option-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+
+    .option-card:hover .option-image {
+        transform: scale(1.05);
+    }
+
+    .image-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to top, rgba(13, 13, 26, 0.8) 0%, transparent 100%);
+        opacity: 0.7;
+        transition: opacity 0.3s;
+    }
+
+    .option-card:hover .image-overlay {
+        opacity: 0.5;
+    }
+
+    .option-placeholder {
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.3);
+        font-size: 3rem;
+    }
+
+    .option-details {
+        padding: 20px;
+        text-align: center;
+    }
+
+    .option-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 40px;
+    }
+
+    .btn {
+        padding: 12px 25px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .start-test-btn {
+        background: linear-gradient(45deg, var(--primary), var(--secondary));
+        border: none;
+        color: white;
+    }
+
+        .start-test-btn:hover {
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+        }
+
+    .share-test-btn {
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        color: var(--light);
+    }
+
+        .share-test-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+    .btn-outline-secondary {
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        color: var(--light);
+        background: transparent;
+    }
+
+        .btn-outline-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+    .btn-danger {
+        background: rgba(220, 53, 69, 0.2);
+        border: 2px solid rgba(220, 53, 69, 0.3);
+        color: #dc3545;
+    }
+
+        .btn-danger:hover {
+            background: rgba(220, 53, 69, 0.3);
+            transform: translateY(-3px);
+        }
+
+    /* Modal Styles */
+    .modal-content {
+        background: var(--card-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--light);
+    }
+
+    .modal-header {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-footer {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-close {
+        filter: invert(1);
+    }
+
+    .share-url-input {
+        background: rgba(255, 255, 255, 0.08);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        color: var(--light);
+    }
+
+    .copy-btn {
+        background: linear-gradient(45deg, var(--primary), var(--secondary));
+        border: none;
+    }
+
+        .copy-btn.copied {
+            background: var(--success);
+        }
+
+    /* Animations */
+    @@keyframes fadeIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    @@keyframes slideInUp {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .test-header h1
+
+    {
+        font-size: 2.2rem;
+    }
+
+    .test-description {
+        font-size: 1.1rem;
+    }
+
+    .options-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+    }
+
+    }</style>

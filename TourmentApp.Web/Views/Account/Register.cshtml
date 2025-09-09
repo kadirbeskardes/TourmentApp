@@ -1,4 +1,4 @@
-﻿@model TourmentApp.Web.Models.RegisterViewModel
+@model TourmentApp.Web.Models.RegisterViewModel
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Microsoft.Extensions.Localization
 @using TourmentApp.Web.Resources
@@ -8,351 +8,7 @@
     ViewData["Title"] = Localizer["Register"];
 }
 
-<h2>@Localizer["Register"]</h2>
-
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - QuizFun</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #8a2be2;
-            --secondary: #4a1e9e;
-            --accent: #ff3864;
-            --dark: #1a1a2e;
-            --darker: #0d0d1a;
-            --light: #f0f0f5;
-            --success: #00cc99;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        body {
-            background: linear-gradient(135deg, var(--darker), var(--dark));
-            color: var(--light);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            overflow-x: hidden;
-        }
-
-        .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-        }
-
-        .register-container {
-            background: rgba(26, 26, 46, 0.8);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 40px;
-            width: 100%;
-            max-width: 500px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transform: translateY(0);
-            transition: transform 0.3s, box-shadow 0.3s;
-            animation: fadeIn 0.8s ease-out;
-            overflow: hidden;
-            position: relative;
-        }
-
-            .register-container::before {
-                content: '';
-                position: absolute;
-                top: -50%;
-                left: -50%;
-                width: 200%;
-                height: 200%;
-                background: linear-gradient(45deg, transparent, rgba(138, 43, 226, 0.1), transparent);
-                transform: rotate(45deg);
-                animation: shimmer 8s infinite linear;
-                z-index: -1;
-            }
-
-            .register-container:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-            }
-
-        h2 {
-            text-align: center;
-            margin-bottom: 30px;
-            color: var(--light);
-            font-size: 2.2rem;
-            font-weight: 700;
-            text-shadow: 0 2px 10px rgba(138, 43, 226, 0.5);
-            animation: glow 2s infinite alternate;
-        }
-
-        .form-group {
-            margin-bottom: 25px;
-            position: relative;
-            opacity: 0;
-            animation: slideIn 0.5s forwards;
-        }
-
-            .form-group:nth-child(1) {
-                animation-delay: 0.2s;
-            }
-
-            .form-group:nth-child(2) {
-                animation-delay: 0.4s;
-            }
-
-            .form-group:nth-child(3) {
-                animation-delay: 0.6s;
-            }
-
-            .form-group:nth-child(4) {
-                animation-delay: 0.8s;
-            }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-            color: var(--light);
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            color: var(--light);
-            font-size: 16px;
-            transition: all 0.3s;
-        }
-
-            .form-control:focus {
-                outline: none;
-                border-color: var(--primary);
-                box-shadow: 0 0 15px rgba(138, 43, 226, 0.5);
-                background: rgba(255, 255, 255, 0.08);
-            }
-
-        .password-strength {
-            height: 5px;
-            margin-top: 8px;
-            border-radius: 5px;
-            background: #333;
-            overflow: hidden;
-        }
-
-        .password-strength-bar {
-            height: 100%;
-            width: 0;
-            border-radius: 5px;
-            transition: width 0.3s, background 0.3s;
-        }
-
-        .btn-primary {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(45deg, var(--primary), var(--secondary));
-            border: none;
-            border-radius: 10px;
-            color: white;
-            font-size: 18px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            position: relative;
-            overflow: hidden;
-            z-index: 1;
-        }
-
-            .btn-primary::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: -100%;
-                width: 100%;
-                height: 100%;
-                background: linear-gradient(45deg, var(--secondary), var(--primary));
-                transition: all 0.6s;
-                z-index: -1;
-            }
-
-            .btn-primary:hover::before {
-                left: 0;
-            }
-
-            .btn-primary:hover {
-                transform: translateY(-3px);
-                box-shadow: 0 10px 20px rgba(138, 43, 226, 0.4);
-            }
-
-        .text-danger {
-            color: var(--accent);
-            font-size: 14px;
-            margin-top: 5px;
-            display: block;
-        }
-
-        .floating-icons {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            pointer-events: none;
-        }
-
-        .floating-icon {
-            position: absolute;
-            font-size: 24px;
-            opacity: 0.1;
-            color: var(--primary);
-        }
-
-        .login-link {
-            text-align: center;
-            margin-top: 20px;
-            color: var(--light);
-            opacity: 0.8;
-        }
-
-            .login-link a {
-                color: var(--primary);
-                text-decoration: none;
-                transition: all 0.3s;
-            }
-
-                .login-link a:hover {
-                    text-decoration: underline;
-                    opacity: 1;
-                }
-
-        @@keyframes fadeIn {
-            from
-
-        {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        }
-
-        @@keyframes slideIn {
-            from
-
-        {
-            opacity: 0;
-            transform: translateX(-30px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        }
-
-        @@keyframes glow {
-            from
-
-        {
-            text-shadow: 0 0 10px rgba(138, 43, 226, 0.5);
-        }
-
-        to {
-            text-shadow: 0 0 20px rgba(138, 43, 226, 0.8), 0 0 30px rgba(138, 43, 226, 0.6);
-        }
-
-        }
-
-        @@keyframes float {
-            0%
-
-        {
-            transform: translateY(0) rotate(0deg);
-        }
-
-        50% {
-            transform: translateY(-10px) rotate(5deg);
-        }
-
-        100% {
-            transform: translateY(0) rotate(0deg);
-        }
-
-        }
-
-        @@keyframes shimmer {
-            0%
-
-        {
-            transform: rotate(45deg) translateX(-50%) translateY(-50%);
-        }
-
-        100% {
-            transform: rotate(45deg) translateX(50%) translateY(50%);
-        }
-
-        }
-
-        .validation-summary {
-            background: rgba(255, 56, 100, 0.1);
-            border-left: 4px solid var(--accent);
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            animation: shake 0.5s;
-        }
-
-        @@keyframes shake {
-            0%, 100%
-
-        {
-            transform: translateX(0);
-        }
-
-        10%, 30%, 50%, 70%, 90% {
-            transform: translateX(-5px);
-        }
-
-        20%, 40%, 60%, 80% {
-            transform: translateX(5px);
-        }
-
-        }
-
-        @@media (max-width: 576px) {
-            .register-container
-
-        {
-            padding: 30px 20px;
-        }
-
-        h2 {
-            font-size: 1.8rem;
-        }
-
-        }</style>
-</head>
-<body>
+<div class="auth-container">
     <div class="particles" id="particles"></div>
 
     <div class="register-container">
@@ -400,42 +56,48 @@
             </div>
         </form>
     </div>
+</div>
 
+
+@section Scripts {
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const particles = document.getElementById('particles');
-            const colors = ['#8a2be2', '#4a1e9e', '#ff3864', '#00cc99'];
+            if (particles) {
+                const colors = ['#8a2be2', '#4a1e9e', '#ff3864', '#00cc99'];
 
-            for (let i = 0; i < 50; i++) {
-                const particle = document.createElement('div');
-                particle.style.position = 'absolute';
-                particle.style.width = Math.random() * 5 + 2 + 'px';
-                particle.style.height = particle.style.width;
-                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
-                particle.style.borderRadius = '50%';
-                particle.style.top = Math.random() * 100 + 'vh';
-                particle.style.left = Math.random() * 100 + 'vw';
-                particle.style.opacity = Math.random() * 0.5 + 0.1;
+                for (let i = 0; i < 50; i++) {
+                    const particle = document.createElement('div');
+                    particle.style.position = 'absolute';
+                    particle.style.width = Math.random() * 5 + 2 + 'px';
+                    particle.style.height = particle.style.width;
+                    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    particle.style.borderRadius = '50%';
+                    particle.style.top = Math.random() * 100 + 'vh';
+                    particle.style.left = Math.random() * 100 + 'vw';
+                    particle.style.opacity = Math.random() * 0.5 + 0.1;
+                    particle.style.zIndex = -1; // Ensure particles are in the background
 
-                particles.appendChild(particle);
+                    particles.appendChild(particle);
 
-                animateParticle(particle);
-            }
+                    animateParticle(particle);
+                }
 
-            function animateParticle(el) {
-                const x = Math.random() * 100;
-                const y = Math.random() * 100;
-                const duration = Math.random() * 10 + 10;
+                function animateParticle(el) {
+                    const x = Math.random() * 100;
+                    const y = Math.random() * 100;
+                    const duration = Math.random() * 10 + 10;
 
-                el.animate([
-                    { transform: `translate(0, 0)` },
-                    { transform: `translate(${x}vw, ${y}vh)` }
-                ], {
-                    duration: duration * 1000,
-                    iterations: Infinity,
-                    direction: 'alternate',
-                    easing: 'ease-in-out'
-                });
+                    el.animate([
+                        { transform: `translate(0, 0)` },
+                        { transform: `translate(${x}vw, ${y}vh)` }
+                    ], {
+                        duration: duration * 1000,
+                        iterations: Infinity,
+                        direction: 'alternate',
+                        easing: 'ease-in-out'
+                    });
+                }
             }
 
             const inputs = document.querySelectorAll('.form-control');
@@ -489,5 +151,4 @@
             }
         });
     </script>
-</body>
-</html>
+}

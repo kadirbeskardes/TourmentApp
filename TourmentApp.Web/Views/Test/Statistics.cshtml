@@ -1,28 +1,32 @@
 @model TourmentApp.Core.StatisticsViewModel
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using TourmentApp.Web.Resources
+@inject IStringLocalizer<SharedResource> Localizer
 
 @{
-    ViewData["Title"] = "Test Statistics";
+    ViewData["Title"] = Localizer["TestStatistics"];
 }
 
-<h2>Statistics for @Model.Test.Name</h2>
+<h2>@Localizer["StatisticsFor", Model.Test.Name]</h2>
 
 <div>
     <dl class="row">
         <dt class="col-sm-2">
-            Total Plays:
+            @Localizer["TotalPlays"]
         </dt>
         <dd class="col-sm-10">
             @Model.PlayCount
         </dd>
         <dt class="col-sm-2">
-            Option Selection Counts:
+            @Localizer["OptionSelectionCounts"]
         </dt>
         <dd class="col-sm-10">
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Option</th>
-                        <th>Selections</th>
+                        <th>@Localizer["Option"]</th>
+                        <th>@Localizer["Selections"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -39,5 +43,5 @@
     </dl>
 </div>
 <div>
-    <a asp-action="Details" asp-route-id="@Model.Test.Id">Back to Test Details</a>
+    <a asp-action="Details" asp-route-id="@Model.Test.Id">@Localizer["BackToTestDetails"]</a>
 </div>

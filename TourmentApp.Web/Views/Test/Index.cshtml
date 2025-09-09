@@ -10,8 +10,15 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="round-title" style="margin-bottom: 0;">@Localizer["All Tests"]</h1>
-    <a asp-action="Create" class="btn btn-primary">@Localizer["Create New Test"]</a>
+    <div>
+        <a asp-action="Create" class="btn btn-primary">@Localizer["Create New Test"]</a>
+        <form asp-action="Backfill" method="post" onsubmit="return confirm('Are you sure you want to backfill slugs for all tests? This action cannot be undone.');" style="display: inline; margin-left: 10px;">
+            <button type="submit" class="btn btn-warning">@Localizer["Backfill Slugs"]</button>
+        </form>
+    </div>
 </div>
+
+@using System.Security.Claims
 
 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     @foreach (var item in Model)
@@ -25,6 +32,12 @@
                         <a asp-controller="Play" asp-action="Index" asp-route-slug="@item.Slug" class="btn btn-sm btn-primary">@Localizer["Play"]</a>
                         <a asp-action="Statistics" asp-route-slug="@item.Slug" class="btn btn-sm btn-secondary">@Localizer["Statistics"]</a>
                         <a asp-action="Details" asp-route-slug="@item.Slug" class="btn btn-sm btn-outline-light">@Localizer["Details"]</a>
+                        @if (User.Identity.IsAuthenticated && item.CreatorUserId.ToString() == User.FindFirstValue(ClaimTypes.NameIdentifier))
+                        {
+                            <form asp-action="Delete" asp-route-slug="@item.Slug" method="post" onsubmit="return confirm('@Localizer["Are you sure you want to delete this test?"]');" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-danger">@Localizer["Delete"]</button>
+                            </form>
+                        }
                     </div>
                 </div>
             </div>

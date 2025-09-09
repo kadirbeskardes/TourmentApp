@@ -15,5 +15,6 @@ namespace TourmentApp.Service
         Task BackfillSlugsAsync();
         Task<IEnumerable<Test>> SearchAsync(string query);
         Task<IEnumerable<Test>> GetTestsByCreatorIdAsync(int userId);
+        Task DeleteTestAsync(int testId, int userId);
     }
 }

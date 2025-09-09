@@ -38,6 +38,7 @@ namespace TourmentApp.Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> SubmitChoice(int testId, int winnerOptionId)
         {
             var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));

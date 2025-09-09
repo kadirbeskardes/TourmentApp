@@ -4,12 +4,12 @@
 @using TourmentApp.Web.Resources
 @inject IStringLocalizer<SharedResource> Localizer
 
-{
+@{
     ViewData["Title"] = Localizer["Search Results"];
     var searchQuery = ViewData["SearchQuery"] as string;
 }
 
-<h2>@Localizer["Search Results for \"{0}\", searchQuery]</h2>
+<h2>@Localizer["Search Results for \"{0}\"", searchQuery]</h2>
 
 <div class="my-4">
     <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">@Localizer["Back to Home"]</a>

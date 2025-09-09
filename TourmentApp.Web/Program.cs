@@ -39,6 +39,10 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseXContentTypeOptions();
+app.UseXfo(o => o.Deny());
+app.UseCsp(o => o.BlockAllMixedContent());
+
 var supportedCultures = new[] 
 {
     new CultureInfo("en"),

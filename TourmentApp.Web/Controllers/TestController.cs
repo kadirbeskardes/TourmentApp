@@ -32,8 +32,14 @@ namespace TourmentApp.Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CreateTestViewModel model)
         {
+            if (model.Options == null || model.Options.Count < 2 || (model.Options.Count & (model.Options.Count - 1)) != 0)
+            {
+                ModelState.AddModelError("", "The number of options must be a power of 2 (e.g., 2, 4, 8, 16...). For a valid tournament, you need to add options in quantities of 2, 4, 8, 16, etc.");
+            }
+
             if (ModelState.IsValid)
             {
                 try
@@ -49,6 +55,11 @@ namespace TourmentApp.Web.Controllers
 
                     foreach (var optionViewModel in model.Options)
                     {
+                        if (optionViewModel.Image == null || optionViewModel.Image.Length == 0)
+                        {
+                            ModelState.AddModelError("", $"An image is required for option: {optionViewModel.Text}");
+                            return View(model);
+                        }
                         using (var memoryStream = new MemoryStream())
                         {
                             await optionViewModel.Image.CopyToAsync(memoryStream);
@@ -73,7 +84,8 @@ namespace TourmentApp.Web.Controllers
             return View(model);
         }
 
-        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Backfill()
         {
             await _testService.BackfillSlugsAsync();
@@ -107,6 +119,36 @@ namespace TourmentApp.Web.Controllers
             var results = await _testService.SearchAsync(query);
             ViewData["SearchQuery"] = query;
             return View(results);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(string slug)
+        {
+            var test = await _testService.GetTestBySlugAsync(slug);
+            if (test == null)
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                await _testService.DeleteTestAsync(test.Id, userId);
+                TempData["SuccessMessage"] = "Test deleted successfully.";
+            }
+            catch (UnauthorizedAccessException)
+            {
+                TempData["ErrorMessage"] = "You are not authorized to delete this test.";
+                return RedirectToAction("Details", new { slug });
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = "An error occurred while deleting the test: " + ex.Message;
+                return RedirectToAction("Details", new { slug });
+            }
+
+            return RedirectToAction("Index");
         }
     }
 }

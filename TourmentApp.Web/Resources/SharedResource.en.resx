@@ -210,4 +210,94 @@
   <data name="An error occurred while creating the test: " xml:space="preserve">
     <value>An error occurred while creating the test: </value>
   </data>
+  <data name="Backfill Slugs" xml:space="preserve">
+    <value>Backfill Slugs</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Are you sure you want to delete this test?" xml:space="preserve">
+    <value>Are you sure you want to delete this test?</value>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copied!</value>
+  </data>
+  <data name="FailedToCopyLink" xml:space="preserve">
+    <value>Failed to copy link. Please copy manually:</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="OptionNumberPrefix" xml:space="preserve">
+    <value>Option </value>
+  </data>
+  <data name="RemoveOption" xml:space="preserve">
+    <value>Remove Option</value>
+  </data>
+  <data name="UploadImagePlaceholder" xml:space="preserve">
+    <value>Upload Image</value>
+  </data>
+  <data name="UploadImage" xml:space="preserve">
+    <value>Upload Image</value>
+  </data>
+  <data name="SearchForTests" xml:space="preserve">
+    <value>Search for tests</value>
+  </data>
+  <data name="WelcomeToQuizFun" xml:space="preserve">
+    <value>Welcome to QuizFun!</value>
+  </data>
+  <data name="HeroSubtitle" xml:space="preserve">
+    <value>Create and enjoy fun tests. Let the best options win!</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Search for tests...</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="HeroText" xml:space="preserve">
+    <value>Or start by creating a new test or explore existing ones.</value>
+  </data>
+  <data name="YourCreatedTests" xml:space="preserve">
+    <value>Your Created Tests</value>
+  </data>
+  <data name="ToggleNavigation" xml:space="preserve">
+    <value>Toggle navigation</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Turkish" xml:space="preserve">
+    <value>Türkçe</value>
+  </data>
+  <data name="Copyright" xml:space="preserve">
+    <value>&amp;copy; 2025 - QuizFun</value>
+  </data>
+  <data name="SearchResults" xml:space="preserve">
+    <value>Search Results</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="TestStatistics" xml:space="preserve">
+    <value>Test Statistics</value>
+  </data>
+  <data name="StatisticsFor" xml:space="preserve">
+    <value>Statistics for {0}</value>
+  </data>
+  <data name="TotalPlays" xml:space="preserve">
+    <value>Total Plays:</value>
+  </data>
+  <data name="OptionSelectionCounts" xml:space="preserve">
+    <value>Option Selection Counts:</value>
+  </data>
+  <data name="Selections" xml:space="preserve">
+    <value>Selections</value>
+  </data>
+  <data name="BackToTestDetails" xml:space="preserve">
+    <value>Back to Test Details</value>
+  </data>
 </root>

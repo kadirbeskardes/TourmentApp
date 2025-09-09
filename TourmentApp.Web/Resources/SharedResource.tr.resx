@@ -210,4 +210,70 @@
   <data name="An error occurred while creating the test: " xml:space="preserve">
     <value>Test oluşturulurken bir hata oluştu: </value>
   </data>
+  <data name="Backfill Slugs" xml:space="preserve">
+    <value>Slug'ları Geriye Dönük Doldur</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Are you sure you want to delete this test?" xml:space="preserve">
+    <value>Bu testi silmek istediğinizden emin misiniz?</value>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Kopyalandı!</value>
+  </data>
+  <data name="FailedToCopyLink" xml:space="preserve">
+    <value>Bağlantı kopyalanamadı. Lütfen manuel olarak kopyalayın:</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="OptionNumberPrefix" xml:space="preserve">
+    <value>Seçenek </value>
+  </data>
+  <data name="RemoveOption" xml:space="preserve">
+    <value>Seçeneği Kaldır</value>
+  </data>
+  <data name="UploadImagePlaceholder" xml:space="preserve">
+    <value>Resim Yükle</value>
+  </data>
+  <data name="UploadImage" xml:space="preserve">
+    <value>Resim Yükle</value>
+  </data>
+  <data name="SearchForTests" xml:space="preserve">
+    <value>Testleri ara</value>
+  </data>
+  <data name="WelcomeToQuizFun" xml:space="preserve">
+    <value>QuizFun'a Hoş Geldiniz!</value>
+  </data>
+  <data name="HeroSubtitle" xml:space="preserve">
+    <value>Eğlenceli testler oluşturun ve keyfini çıkarın. En iyi seçenekler kazansın!</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Testleri ara...</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Ara</value>
+  </data>
+  <data name="HeroText" xml:space="preserve">
+    <value>Veya yeni bir test oluşturarak başlayın ya da mevcut testleri keşfedin.</value>
+  </data>
+  <data name="YourCreatedTests" xml:space="preserve">
+    <value>Oluşturduğunuz Testler</value>
+  </data>
+  <data name="ToggleNavigation" xml:space="preserve">
+    <value>Gezinmeyi aç/kapat</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>İngilizce</value>
+  </data>
+  <data name="Turkish" xml:space="preserve">
+    <value>Türkçe</value>
+  </data>
+  <data name="Copyright" xml:space="preserve">
+    <value>&amp;copy; 2025 - QuizFun</value>
+  </data>
 </root>

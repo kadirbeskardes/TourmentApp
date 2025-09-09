@@ -164,5 +164,43 @@ namespace TourmentApp.Service
                 .OrderByDescending(t => t.Id)
                 .ToListAsync();
         }
+
+        public async Task DeleteTestAsync(int testId, int userId)
+        {
+            var test = await _context.Tests
+                .Include(t => t.Options)
+                .FirstOrDefaultAsync(t => t.Id == testId);
+
+            if (test == null)
+            {
+                return; 
+            }
+
+            if (test.CreatorUserId != userId)
+            {
+                throw new UnauthorizedAccessException("User is not authorized to delete this test.");
+            }
+
+            var rounds = await _context.Rounds.Where(r => r.TestId == testId).ToListAsync();
+            if (rounds.Any())
+            {
+                _context.Rounds.RemoveRange(rounds);
+            }
+
+            var results = await _context.Results.Where(r => r.TestId == testId).ToListAsync();
+            if (results.Any())
+            {
+                _context.Results.RemoveRange(results);
+            }
+
+            if (test.Options.Any())
+            {
+                _context.Options.RemoveRange(test.Options);
+            }
+
+            _context.Tests.Remove(test);
+
+            await _context.SaveChangesAsync();
+        }
     }
 }

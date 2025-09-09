@@ -14,6 +14,10 @@
     
 </div>
 
+<form id="antiforgery-form" style="display: none;">
+    @Html.AntiForgeryToken()
+</form>
+
 @section Scripts {
     <script>
         initializePlayScreen(@Model.Id);

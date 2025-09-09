@@ -12,15 +12,15 @@
 <section class="hero-section text-center py-5">
     <div class="container">
         <div class="hero-content">
-            <h1 class="hero-title">@Localizer["Welcome to QuizFun!"]</h1>
-            <p class="hero-subtitle">@Localizer["Create and enjoy fun tests. Let the best options win!"]</p>
+            <h1 class="hero-title">@Localizer["WelcomeToQuizFun"]</h1>
+            <p class="hero-subtitle">@Localizer["HeroSubtitle"]</p>
 
             
             <div class="row justify-content-center my-5">
                 <div class="col-md-8 col-lg-6">
                     <form asp-controller="Test" asp-action="Search" method="get" class="search-form">
                         <div class="input-group">
-                            <input type="text" name="query" class="form-control search-input" placeholder="@Localizer["Search for tests..."]" aria-label="Search for tests">
+                            <input type="text" name="query" class="form-control search-input" placeholder="@Localizer["SearchPlaceholder"]" aria-label="@Localizer["SearchForTests"]">
                             <button class="btn search-btn" type="submit">
                                 <i class="fas fa-search"></i> @Localizer["Search"]
                             </button>
@@ -29,7 +29,7 @@
                 </div>
             </div>
 
-            <p class="hero-text">@Localizer["Or start by creating a new test or explore existing ones."]</p>
+            <p class="hero-text">@Localizer["HeroText"]</p>
             <div class="hero-buttons">
                 <a asp-controller="Test" asp-action="Create" class="btn btn-primary btn-hero">
                     <i class="fas fa-plus-circle me-2"></i> @Localizer["Create New Test"]
@@ -48,7 +48,7 @@
     
     @if (User.Identity.IsAuthenticated && Model.UserCreatedTests.Any())
     {
-        <h2 class="section-title">@Localizer["Your Created Tests"]</h2>
+        <h2 class="section-title">@Localizer["YourCreatedTests"]</h2>
         <div class="tests-grid">
             @foreach (var test in Model.UserCreatedTests)
             {

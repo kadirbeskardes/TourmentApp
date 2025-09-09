@@ -4,7 +4,7 @@
 @using TourmentApp.Web.Resources
 @inject IStringLocalizer<SharedResource> Localizer
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentCulture.Name">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -296,7 +296,7 @@
                     <i class="fas fa-gamepad me-2"></i>QuizFun
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="@Localizer["ToggleNavigation"]">
                     <span class="navbar-toggler-icon"><i class="fas fa-bars"></i></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
@@ -322,8 +322,8 @@
                         <form id="selectLanguageForm" asp-controller="Home" asp-action="SetLanguage" method="post" class="ms-3">
                             <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
                             <select name="culture" onchange="this.form.submit()" class="form-select form-select-sm">
-                                <option value="en" selected="@(CultureInfo.CurrentCulture.Name == "en" ? "selected" : null)">English</option>
-                                <option value="tr" selected="@(CultureInfo.CurrentCulture.Name == "tr" ? "selected" : null)">T�rk�e</option>
+                                <option value="en" selected="@(CultureInfo.CurrentCulture.Name == "en" ? "selected" : null)">@Localizer["English"]</option>
+                                <option value="tr" selected="@(CultureInfo.CurrentCulture.Name == "tr" ? "selected" : null)">@Localizer["Turkish"]</option>
                             </select>
                         </form>
                     </div>
@@ -354,7 +354,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container py-3">
-            &copy; 2025 - QuizFun - <a asp-area="" asp-controller="Home" asp-action="About">@Localizer["About"]</a>
+                        @Localizer["Copyright"] - <a asp-area="" asp-controller="Home" asp-action="About">@Localizer["About"]</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
