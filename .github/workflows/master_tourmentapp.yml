@@ -64,7 +64,7 @@ jobs:
         run: dotnet tool install --global dotnet-ef
 
       - name: Run Database Migrations
-        run: dotnet ef database update --project TourmentApp.Data/TourmentApp.Data.csproj
+        run: dotnet ef database update --project TourmentApp.Data/TourmentApp.Data.csproj --startup-project TourmentApp.Web/TourmentApp.Web.csproj
         env:
           ConnectionStrings__DefaultConnection: ${{ secrets.AZURE_SQL_CONNECTION_STRING }}
 
