@@ -23,6 +23,9 @@ jobs:
         with:
           dotnet-version: '9.x'
 
+      - name: Install EF Core Tools
+        run: dotnet tool install --global dotnet-ef
+
       - name: Build with dotnet
         run: dotnet build --configuration Release
 
@@ -54,6 +57,11 @@ jobs:
           client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_F468A29BBF564DB782CE1F7A902FB1B9 }}
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_17D05905A0154946817824B61F1F3FAE }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_248BD79E2AF948AD932808080BC63462 }}
+
+      - name: Run Database Migrations
+        run: dotnet ef database update --project TourmentApp.Data/TourmentApp.Data.csproj
+        env:
+          ConnectionStrings__DefaultConnection: ${{ secrets.AZURE_SQL_CONNECTION_STRING }}
 
       - name: Deploy to Azure Web App
         id: deploy-to-webapp
