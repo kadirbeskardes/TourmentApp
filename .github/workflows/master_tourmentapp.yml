@@ -58,6 +58,9 @@ jobs:
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_17D05905A0154946817824B61F1F3FAE }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_248BD79E2AF948AD932808080BC63462 }}
 
+      - name: Install EF Core Tools
+        run: dotnet tool install --global dotnet-ef
+
       - name: Run Database Migrations
         run: dotnet ef database update --project TourmentApp.Data/TourmentApp.Data.csproj
         env:
