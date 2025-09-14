@@ -49,14 +49,14 @@ builder.Services.AddAuthentication(options =>
         
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateIssuer = false, // Debug: Disable temporarily  
-            ValidateAudience = false, // Debug: Disable temporarily
+            ValidateIssuer = true,
+            ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = "https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net",
-            ValidAudience = "https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net",
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
-            ClockSkew = TimeSpan.FromMinutes(5) // Allow 5 minutes clock skew
+            ClockSkew = TimeSpan.FromMinutes(5)
         };
         
         options.Events = new JwtBearerEvents
