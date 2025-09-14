@@ -52,7 +52,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
     loadSession();
-  }, []);
+
+    // Check for token changes periodically
+    const checkToken = async () => {
+      const token = await SecureStore.getItemAsync('session');
+      if (!token && session) {
+        // Token was removed by API interceptor, update state
+        console.log('Token was cleared, updating auth state');
+        setSession(null);
+        delete api.defaults.headers.common['Authorization'];
+        router.replace('/login');
+      }
+    };
+
+    const interval = setInterval(checkToken, 1000);
+    return () => clearInterval(interval);
+  }, [session]);
 
   const signIn = async (username: string, password: string) => {
     setAuthLoading(true);
@@ -93,8 +108,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await SecureStore.deleteItemAsync('session');
       delete api.defaults.headers.common['Authorization'];
       setSession(null);
-      // Çıkış sonrası router ile (auth) stack'ine yönlendir
-  router.replace('/');
+      // Redirect to the login screen after sign out
+      router.replace('/login');
     } catch (e: any) {
       setAuthError(e?.message || 'Sign out error');
     } finally {
