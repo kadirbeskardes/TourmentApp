@@ -1,20 +1,34 @@
+
 import { useAuth } from '../../context/AuthContext';
 import { useRouter, Link } from 'expo-router';
-import React, { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, Button, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 
 export default function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const { signIn } = useAuth();
+  const { signIn, authLoading, authError, clearAuthError, session } = useAuth();
   const router = useRouter();
+
+  useEffect(() => {
+    if (authError) {
+      Alert.alert('Login Failed', authError, [{ text: 'OK', onPress: clearAuthError }]);
+    }
+  }, [authError, clearAuthError]);
+
+  // Eğer session güncellendiyse, ana ekrana yönlendir
+  useEffect(() => {
+    if (session) {
+      router.replace('/(app)/(tabs)' as any);
+    }
+  }, [session, router]);
 
   const handleLogin = async () => {
     try {
       await signIn(username, password);
-      // The root layout will handle redirection automatically
-    } catch (e) {
-      Alert.alert('Login Failed', 'Invalid username or password.');
+      // Başarılıysa yönlendirme yukarıdaki useEffect ile yapılacak
+    } catch {
+      // handled by context
     }
   };
 
@@ -35,10 +49,14 @@ export default function Login() {
         onChangeText={setPassword}
         secureTextEntry
       />
-      <Button title="Sign In" onPress={handleLogin} />
+      {authLoading ? (
+        <ActivityIndicator style={{ marginVertical: 16 }} />
+      ) : (
+        <Button title="Sign In" onPress={handleLogin} />
+      )}
       <View style={styles.linkContainer}>
-        <Link href="/register" asChild>
-            <Text style={styles.link}>Don't have an account? Sign up</Text>
+        <Link href="/(auth)/register" asChild>
+            <Text style={styles.link}>Don&apos;t have an account? Sign up</Text>
         </Link>
       </View>
     </View>

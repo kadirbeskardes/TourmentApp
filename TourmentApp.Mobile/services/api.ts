@@ -8,6 +8,16 @@ const api = axios.create({
   baseURL: API_URL,
 });
 
+// Add a request interceptor to log requests
+api.interceptors.request.use(
+  (config) => {
+    console.log('API Request:', config.method?.toUpperCase(), config.url);
+    console.log('Authorization header:', config.headers.Authorization);
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
 // Add a response interceptor
 api.interceptors.response.use(
   (response) => response, // Pass through successful responses

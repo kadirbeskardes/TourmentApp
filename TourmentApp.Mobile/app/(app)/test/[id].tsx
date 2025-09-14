@@ -70,10 +70,10 @@ export default function TestDetailScreen() {
 
         <Text style={styles.optionsTitle}>Options</Text>
         <FlatList
-            data={test.options}
-            keyExtractor={(item) => item.id.toString()}
+            data={test?.options || []}
+            keyExtractor={(item) => item?.id?.toString() || Math.random().toString()}
             renderItem={({ item }) => (
-                <View style={styles.optionContainer}>
+                <View key={item?.id || Math.random()} style={styles.optionContainer}>
                     {item.imageData && (
                         <Image source={{ uri: `data:image/jpeg;base64,${item.imageData}` }} style={styles.image} />
                     )}

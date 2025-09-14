@@ -10,9 +10,10 @@ export default function PlayScreen() {
   const router = useRouter();
   const { signOut } = useAuth();
 
-  const fetchTests = async () => {
+  const fetchTests = useCallback(async () => {
     try {
       const response = await api.get('/TestApi'); // Fetch user's tests
+      console.log('Play tests response data type:', typeof response.data, 'Length:', response.data?.length);
       setTests(response.data);
     } catch (error: any) {
       console.error('Failed to fetch tests', error);
@@ -22,17 +23,17 @@ export default function PlayScreen() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [signOut]);
 
   useFocusEffect(
     useCallback(() => {
       setIsLoading(true);
       fetchTests();
-    }, [])
+    }, [fetchTests])
   );
 
   const handleSelectTest = (testId: number) => {
-    router.push(`/play/${testId}`);
+    router.push(`/(app)/play/${testId}`);
   };
 
   if (isLoading) {
@@ -45,16 +46,16 @@ export default function PlayScreen() {
         <Text style={styles.headerTitle}>Select a Test to Play</Text>
       </View>
       <FlatList
-        data={tests}
-        keyExtractor={(item: any) => item?.id?.toString()}
+        data={tests || []}
+        keyExtractor={(item: any) => item?.id?.toString() || Math.random().toString()}
         renderItem={({ item }: { item: any }) => (
-          <Pressable onPress={() => handleSelectTest(item.id)}>
+          <Pressable key={item?.id || Math.random()} onPress={() => handleSelectTest(item.id)}>
             <View style={styles.item}>
-              <Text style={styles.itemText}>{item.name}</Text>
+              <Text style={styles.itemText}>{item?.name}</Text>
             </View>
           </Pressable>
         )}
-        ListEmptyComponent={<Text style={styles.emptyText}>You have no tests to play. Create one in the 'Tests' tab.</Text>}
+        ListEmptyComponent={<Text style={styles.emptyText}>You have no tests to play. Create one in the &apos;Tests&apos; tab.</Text>}
         onRefresh={fetchTests}
         refreshing={isLoading}
         contentContainerStyle={{ paddingTop: 10 }}
