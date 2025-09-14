@@ -45,7 +45,7 @@ export default function TestsScreen() {
       </View>
       <FlatList
         data={tests}
-        keyExtractor={(item: any) => item.id.toString()}
+        keyExtractor={(item: any) => item?.id?.toString()}
         renderItem={({ item }: { item: any }) => (
           <Pressable onPress={() => router.push(`/test/${item.id}`)}>
             <View style={styles.item}>

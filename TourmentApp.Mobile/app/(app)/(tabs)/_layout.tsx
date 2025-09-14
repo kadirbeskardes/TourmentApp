@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { FontAwesome } from '@expo/vector-icons';
 
 export default function TabLayout() {
   return (
@@ -11,24 +12,21 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Home',
-          // Placeholder icon
-          tabBarIcon: () => <React.Fragment>H</React.Fragment>,
+          tabBarIcon: ({ color, size }) => <FontAwesome name="home" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="tests"
         options={{
           title: 'Tests',
-          // Placeholder icon
-          tabBarIcon: () => <React.Fragment>T</React.Fragment>,
+          tabBarIcon: ({ color, size }) => <FontAwesome name="list" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="play"
         options={{
           title: 'Play',
-          // Placeholder icon
-          tabBarIcon: () => <React.Fragment>P</React.Fragment>,
+          tabBarIcon: ({ color, size }) => <FontAwesome name="gamepad" size={size} color={color} />,
         }}
       />
     </Tabs>

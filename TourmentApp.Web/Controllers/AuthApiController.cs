@@ -36,7 +36,7 @@ namespace TourmentApp.Web.Controllers
             try
             {
                 var user = await _userService.RegisterAsync(model.Username, model.Password);
-                return Ok(new { Message = "Registration successful", UserId = user.Id });
+                return Ok(new { Message = "Registration successful" });
             }
             catch (Exception ex)
             {
