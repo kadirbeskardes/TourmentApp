@@ -20,6 +20,16 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITestService, TestService>();
 builder.Services.AddScoped<IPlayService, PlayService>();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowMobileApp", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
 builder.Services.AddControllersWithViews()
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();
@@ -35,15 +45,32 @@ builder.Services.AddAuthentication(options =>
     })
     .AddJwtBearer(options =>
     {
+        var jwtKey = builder.Configuration["Jwt:Key"] ?? "";
+        
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateIssuer = false, // Temporarily disabled for deployment
-            ValidateAudience = false, // Temporarily disabled for deployment
+            ValidateIssuer = false, // Debug: Disable temporarily  
+            ValidateAudience = false, // Debug: Disable temporarily
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? ""))
+            ValidIssuer = "https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net",
+            ValidAudience = "https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net",
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ClockSkew = TimeSpan.FromMinutes(5) // Allow 5 minutes clock skew
+        };
+        
+        options.Events = new JwtBearerEvents
+        {
+            OnAuthenticationFailed = context =>
+            {
+                Console.WriteLine($"JWT Authentication failed: {context.Exception.Message}");
+                return Task.CompletedTask;
+            },
+            OnTokenValidated = context =>
+            {
+                Console.WriteLine("JWT Token validated successfully");
+                return Task.CompletedTask;
+            }
         };
     });
 
@@ -58,6 +85,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("AllowMobileApp");
 
 app.UseXContentTypeOptions();
 app.UseXfo(o => o.Deny());

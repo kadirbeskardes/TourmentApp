@@ -7,7 +7,7 @@ using TourmentApp.Web.Models;
 
 namespace TourmentApp.Web.Controllers
 {
-    //[Authorize(AuthenticationSchemes = "Bearer")] // Temporarily disabled for testing
+    [Authorize(AuthenticationSchemes = "Bearer")]
     [ApiController]
     [Route("api/[controller]")]
     public class PlayApiController : ControllerBase
@@ -23,8 +23,11 @@ namespace TourmentApp.Web.Controllers
         [HttpGet("{testId}/current")]
         public async Task<IActionResult> GetCurrentMatchup(int testId)
         {
-            // Hardcoded user ID for testing
-            var userId = 1;
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdString, out var userId))
+            {
+                return Unauthorized();
+            }
 
             var round = await _playService.GetCurrentMatchupAsync(testId, userId);
 
@@ -46,8 +49,11 @@ namespace TourmentApp.Web.Controllers
                 return BadRequest(ModelState);
             }
 
-            // Hardcoded user ID for testing
-            var userId = 1;
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdString, out var userId))
+            {
+                return Unauthorized();
+            }
 
             var nextRound = await _playService.ProcessUserChoiceAsync(request.TestId, userId, request.WinnerOptionId);
 
