@@ -1,7 +1,7 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
-import * as Updates from 'expo-updates';
 
+// Production URL - Azure App Service
 const API_URL = 'https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/api';
 
 const api = axios.create({
@@ -24,16 +24,19 @@ api.interceptors.response.use(
   async (error) => {
     // Check if the error is a 401 Unauthorized
     if (error.response && error.response.status === 401) {
-      console.log('Authentication Error: 401. Clearing session and reloading.');
+      console.log('Authentication Error: 401. Token may be invalid or expired.');
       
-      // Check if there was a token to remove
-      const token = await SecureStore.getItemAsync('session');
-      if (token) {
+      // Remove the invalid token from secure store
+      try {
         await SecureStore.deleteItemAsync('session');
-        // Force a reload of the app. The AuthProvider will then find no session
-        // and automatically redirect to the login screen.
-        await Updates.reloadAsync();
+        delete api.defaults.headers.common['Authorization'];
+        console.log('Invalid token removed from storage.');
+      } catch (e) {
+        console.log('Error removing token:', e);
       }
+      
+      // Don't reload the app - let the UI handle the authentication state change
+      // The AuthContext will detect the missing token and redirect to login
     }
     // For all other errors, just reject the promise
     return Promise.reject(error);
