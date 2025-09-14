@@ -1,14 +1,26 @@
+
 import { useAuth } from '../../../context/AuthContext';
-import { View, Text, Button, StyleSheet } from 'react-native';
+import { View, Text, Button, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import React from 'react';
 
 export default function HomeScreen() {
-  const { signOut } = useAuth();
+  const { signOut, authLoading, authError, clearAuthError } = useAuth();
+
+  React.useEffect(() => {
+    if (authError) {
+      Alert.alert('Sign Out Error', authError, [{ text: 'OK', onPress: clearAuthError }]);
+    }
+  }, [authError, clearAuthError]);
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Welcome!</Text>
       <Text style={styles.subtitle}>You are now logged in.</Text>
-      <Button title="Sign Out" onPress={signOut} />
+      {authLoading ? (
+        <ActivityIndicator style={{ marginVertical: 16 }} />
+      ) : (
+        <Button title="Sign Out" onPress={signOut} />
+      )}
     </View>
   );
 }

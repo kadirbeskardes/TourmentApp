@@ -10,9 +10,10 @@ export default function TestsScreen() {
   const router = useRouter();
   const { signOut } = useAuth();
 
-  const fetchTests = async () => {
+  const fetchTests = useCallback(async () => {
     try {
       const response = await api.get('/TestApi');
+      console.log('Tests response data type:', typeof response.data, 'Length:', response.data?.length);
       setTests(response.data);
     } catch (error: any) {
       console.error('Failed to fetch tests', error);
@@ -22,13 +23,13 @@ export default function TestsScreen() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [signOut]);
 
   useFocusEffect(
     useCallback(() => {
       setIsLoading(true);
       fetchTests();
-    }, [])
+    }, [fetchTests])
   );
 
   if (isLoading) {
@@ -39,17 +40,17 @@ export default function TestsScreen() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>My Tests</Text>
-        <Link href="/test/create" asChild>
+        <Link href="/(app)/test/create" asChild>
           <Button title="Create New" />
         </Link>
       </View>
       <FlatList
-        data={tests}
-        keyExtractor={(item: any) => item?.id?.toString()}
+        data={tests || []}
+        keyExtractor={(item: any) => item?.id?.toString() || Math.random().toString()}
         renderItem={({ item }: { item: any }) => (
-          <Pressable onPress={() => router.push(`/test/${item.id}`)}>
+          <Pressable key={item?.id || Math.random()} onPress={() => router.push(`/(app)/test/${item.id}`)}>
             <View style={styles.item}>
-              <Text style={styles.itemText}>{item.name}</Text>
+              <Text style={styles.itemText}>{item?.name}</Text>
             </View>
           </Pressable>
         )}

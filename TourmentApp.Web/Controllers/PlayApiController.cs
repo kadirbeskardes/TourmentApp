@@ -7,7 +7,7 @@ using TourmentApp.Web.Models;
 
 namespace TourmentApp.Web.Controllers
 {
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Bearer")]
     [ApiController]
     [Route("api/[controller]")]
     public class PlayApiController : ControllerBase

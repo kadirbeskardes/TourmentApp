@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ActivityIndicator, Pressable, Image, Dimensions
 } from 'react-native';
@@ -16,7 +16,7 @@ export default function PlayGameScreen() {
   const [isVoting, setIsVoting] = useState(false);
   const router = useRouter();
 
-  const fetchCurrentMatchup = async () => {
+  const fetchCurrentMatchup = useCallback(async () => {
     try {
       const response = await api.get(`/PlayApi/${testId}/current`);
       if (response.data.isFinished) {
@@ -34,11 +34,11 @@ export default function PlayGameScreen() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [testId, round?.winnerOption]);
 
   useEffect(() => {
     fetchCurrentMatchup();
-  }, [testId]);
+  }, [testId, fetchCurrentMatchup]);
 
   const handleChoice = async (winnerOptionId: number) => {
     setIsVoting(true);

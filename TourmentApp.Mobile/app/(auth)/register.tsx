@@ -1,14 +1,20 @@
+
 import { useAuth } from '../../context/AuthContext';
-import { useRouter, Link } from 'expo-router';
-import React, { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
+import { Link } from 'expo-router';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, Button, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 
 export default function Register() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  // This function needs to be added to AuthContext
-  const { register } = useAuth() as any; 
+  const { register, authLoading, authError, clearAuthError } = useAuth();
+
+  useEffect(() => {
+    if (authError) {
+      Alert.alert('Registration Failed', authError, [{ text: 'OK', onPress: clearAuthError }]);
+    }
+  }, [authError, clearAuthError]);
 
   const handleRegister = async () => {
     if (password !== confirmPassword) {
@@ -18,8 +24,8 @@ export default function Register() {
     try {
       await register(username, password);
       // The root layout will handle redirection automatically
-    } catch (e) {
-      Alert.alert('Registration Failed', 'An error occurred during registration.');
+    } catch {
+      // handled by context
     }
   };
 
@@ -47,9 +53,13 @@ export default function Register() {
         onChangeText={setConfirmPassword}
         secureTextEntry
       />
-      <Button title="Sign Up" onPress={handleRegister} />
+      {authLoading ? (
+        <ActivityIndicator style={{ marginVertical: 16 }} />
+      ) : (
+        <Button title="Sign Up" onPress={handleRegister} />
+      )}
       <View style={styles.linkContainer}>
-        <Link href="/login" asChild>
+        <Link href="/(auth)/login" asChild>
             <Text style={styles.link}>Already have an account? Sign in</Text>
         </Link>
       </View>

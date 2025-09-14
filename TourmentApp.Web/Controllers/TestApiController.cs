@@ -4,10 +4,11 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using TourmentApp.Core;
 using TourmentApp.Service;
+using System.Linq;
 
 namespace TourmentApp.Web.Controllers
 {
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Bearer")]
     [ApiController]
     [Route("api/[controller]")]
     public class TestApiController : ControllerBase
@@ -23,13 +24,20 @@ namespace TourmentApp.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> GetMyTests()
         {
+            Console.WriteLine($"GetMyTests called. User authenticated: {User.Identity?.IsAuthenticated}");
+            Console.WriteLine($"Authorization header: {Request.Headers["Authorization"]}");
+            
             var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            Console.WriteLine($"User ID from claims: {userIdString}");
+            
             if (!int.TryParse(userIdString, out var userId))
             {
+                Console.WriteLine("Failed to parse user ID, returning Unauthorized");
                 return Unauthorized();
             }
 
             var tests = await _testService.GetTestsByCreatorIdAsync(userId);
+            Console.WriteLine($"Found {tests?.Count()} tests for user {userId}");
             return Ok(tests);
         }
 
