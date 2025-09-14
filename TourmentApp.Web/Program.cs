@@ -73,6 +73,7 @@ builder.Services.AddAuthentication(options =>
             }
         };
     });
+builder.Services.AddApplicationInsightsTelemetry();
 
 var app = builder.Build();
 
@@ -111,7 +112,11 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
+app.MapGet("/", (ILogger<Program> logger) =>
+{
+    logger.LogInformation("Application Insights logu çalışıyor!");
+    return "Hello from Azure App Service!";
+});
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
