@@ -125,6 +125,24 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseCors("AllowMobileApp");
 
+// DEBUG: Authorization header geliyor mu görmek için erken middleware
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api"))
+    {
+        var auth = context.Request.Headers["Authorization"].ToString();
+        if (!string.IsNullOrEmpty(auth))
+        {
+            Console.WriteLine($"[DEBUG AuthHeader] Path={context.Request.Path} Length={auth.Length} StartsWithBearer={auth.StartsWith("Bearer ")}");
+        }
+        else
+        {
+            Console.WriteLine($"[DEBUG AuthHeader] Path={context.Request.Path} NO AUTH HEADER");
+        }
+    }
+    await next.Invoke();
+});
+
 app.UseXContentTypeOptions();
 app.UseXfo(o => o.Deny());
 app.UseCsp(o => o.BlockAllMixedContent());
@@ -144,15 +162,23 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapGet("/", (ILogger<Program> logger) =>
-{
-    logger.LogInformation("Application Insights logu çalışıyor!");
-    return "Hello from Azure App Service!";
-});
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.MapControllers();
+
+// DEBUG: JWT içindeki claim'leri görmek için korumalı WhoAmI endpoint
+app.MapGet("/api/whoami", [Microsoft.AspNetCore.Authorization.Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)] (System.Security.Claims.ClaimsPrincipal user) =>
+{
+    var claims = user.Claims.Select(c => new { c.Type, c.Value }).ToList();
+    return Results.Ok(new
+    {
+        user.Identity?.IsAuthenticated,
+        user.Identity?.Name,
+        Claims = claims
+    });
+});
 
 app.Run();
