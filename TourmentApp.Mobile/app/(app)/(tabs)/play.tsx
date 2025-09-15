@@ -1,22 +1,32 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, Pressable } from 'react-native';
+import { View, Text, FlatList, StyleSheet, Pressable } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import api from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
+import { useColorScheme } from '../../../hooks/use-color-scheme';
+import { Colors } from '../../../constants/theme';
+import FullScreenLoader from '../../../components/FullScreenLoader';
 
 export default function PlayScreen() {
   const [tests, setTests] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { signOut } = useAuth();
+  const colorScheme = useColorScheme() || 'light';
+  const theme = (colorScheme === 'dark' ? 'dark' : 'light') as keyof typeof Colors;
+  const colors = Colors[theme];
 
   const fetchTests = useCallback(async () => {
     try {
-      const response = await api.get('/TestApi'); // Fetch user's tests
+      const response = await api.get('/TestApi/all'); // Fetch all tests
       console.log('Play tests response data type:', typeof response.data, 'Length:', response.data?.length);
       setTests(response.data);
+      setErrorMessage(null);
     } catch (error: any) {
       console.error('Failed to fetch tests', error);
+      setErrorMessage(error?.message || 'Failed to load tests');
       if (error.response?.status === 401) {
         signOut();
       }
@@ -36,31 +46,32 @@ export default function PlayScreen() {
     router.push(`/(app)/play/${testId}`);
   };
 
-  if (isLoading) {
-    return <View style={styles.centered}><ActivityIndicator size="large" /></View>;
-  }
+  if (isLoading) return <FullScreenLoader />;
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}> 
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Select a Test to Play</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Select a Test to Play</Text>
       </View>
+      {errorMessage && (
+        <Text style={[styles.errorText,{color: colors.accent, paddingHorizontal:16}]}>{errorMessage}</Text>
+      )}
       <FlatList
         data={tests || []}
-        keyExtractor={(item: any) => item?.id?.toString() || Math.random().toString()}
+        keyExtractor={(item: any, index) => (item?.id ? String(item.id) : `temp-${index}`)}
         renderItem={({ item }: { item: any }) => (
-          <Pressable key={item?.id || Math.random()} onPress={() => handleSelectTest(item.id)}>
-            <View style={styles.item}>
-              <Text style={styles.itemText}>{item?.name}</Text>
+          <Pressable onPress={() => handleSelectTest(item.id)}>
+            <View style={[styles.item, { backgroundColor: colors.card }]}>
+              <Text style={[styles.itemText, { color: colors.text }]}>{item?.name}</Text>
             </View>
           </Pressable>
         )}
-        ListEmptyComponent={<Text style={styles.emptyText}>You have no tests to play. Create one in the &apos;Tests&apos; tab.</Text>}
+        ListEmptyComponent={<Text style={[styles.emptyText, { color: colors.text }]}>You have no tests to play. Create one in the &apos;Tests&apos; tab.</Text>}
         onRefresh={fetchTests}
         refreshing={isLoading}
         contentContainerStyle={{ paddingTop: 10 }}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -70,11 +81,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  container: {
-    flex: 1,
-    paddingTop: 40, // For status bar
-    backgroundColor: '#f0f0f0',
-  },
+  container: { flex: 1 },
   header: {
     paddingHorizontal: 16,
     marginBottom: 10,
@@ -84,7 +91,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   item: {
-    backgroundColor: '#fff',
     padding: 20,
     marginVertical: 8,
     marginHorizontal: 16,
@@ -98,6 +104,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 50,
     fontSize: 16,
-    color: 'gray',
   },
+  errorText: { textAlign: 'center', marginBottom: 8 },
 });

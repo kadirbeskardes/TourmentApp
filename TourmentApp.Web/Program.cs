@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Security.Claims;
+using TourmentApp.Web.Middleware;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,8 +37,27 @@ builder.Services.AddControllersWithViews()
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();
 
-// Authentication: Cookie for MVC, JWT (Bearer) for API. We keep default cookie for web pages
-// and explicitly reference the Bearer scheme in API controllers. Extra logging added for debugging 401 issues.
+// Validation ProblemDetails customization
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var problemDetails = new ValidationProblemDetails(context.ModelState)
+        {
+            Title = "Validation Failed",
+            Status = StatusCodes.Status400BadRequest,
+            Type = "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+            Instance = context.HttpContext.Request.Path
+        };
+        problemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+        return new BadRequestObjectResult(problemDetails)
+        {
+            ContentTypes = { "application/problem+json" }
+        };
+    };
+});
+
+// Authentication: Cookie for MVC (if needed), JWT (Bearer) for API.
 builder.Services.AddAuthentication(options =>
     {
         options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
@@ -69,39 +90,19 @@ builder.Services.AddAuthentication(options =>
 
         options.Events = new JwtBearerEvents
         {
-            OnMessageReceived = context =>
-            {
-                // Authorization header gerçekten geliyor mu kontrolü
-                var authHeader = context.Request.Headers["Authorization"].ToString();
-                if (!string.IsNullOrEmpty(authHeader))
-                {
-                    var logger = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>()
-                        .CreateLogger(nameof(JwtBearerEvents));
-                    logger.LogInformation("OnMessageReceived Authorization header present (length={Length}).", authHeader.Length);
-                }
-                return Task.CompletedTask;
-            },
             OnAuthenticationFailed = context =>
             {
-                var loggerFactory = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>();
-                var logger = loggerFactory.CreateLogger(nameof(JwtBearerEvents));
-                logger.LogError(context.Exception, "JWT Authentication failed: {ExceptionMessage}", context.Exception.Message);
+                var logger = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>()
+                    .CreateLogger(nameof(JwtBearerEvents));
+                logger.LogError(context.Exception, "JWT auth failed: {Msg}", context.Exception.Message);
                 return Task.CompletedTask;
             },
             OnTokenValidated = context =>
             {
-                var loggerFactory = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>();
-                var logger = loggerFactory.CreateLogger(nameof(JwtBearerEvents));
-                var nameId = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                logger.LogInformation("JWT Token validated successfully. NameIdentifier={NameId}", nameId);
-                return Task.CompletedTask;
-            },
-            OnChallenge = context =>
-            {
-                // Varsayılan davranışı bozmayalım ama ek log atalım
-                var loggerFactory = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>();
-                var logger = loggerFactory.CreateLogger(nameof(JwtBearerEvents));
-                logger.LogWarning("JWT Challenge triggered. Error={Error} Description={ErrorDescription}", context.Error, context.ErrorDescription);
+                var logger = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>()
+                    .CreateLogger(nameof(JwtBearerEvents));
+                var uid = context.Principal?.Claims.FirstOrDefault(c => c.Type == "uid")?.Value;
+                logger.LogInformation("JWT validated uid={Uid}", uid);
                 return Task.CompletedTask;
             }
         };
@@ -120,28 +121,14 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Static files (önce) -> Routing -> CORS -> Auth sırası tavsiye edilir.
+// Static files -> Routing -> CORS -> Auth
 app.UseStaticFiles();
 app.UseRouting();
+// Global exception handling (API friendly ProblemDetails responses)
+app.UseGlobalExceptionHandling();
 app.UseCors("AllowMobileApp");
 
-// DEBUG: Authorization header geliyor mu görmek için erken middleware
-app.Use(async (context, next) =>
-{
-    if (context.Request.Path.StartsWithSegments("/api"))
-    {
-        var auth = context.Request.Headers["Authorization"].ToString();
-        if (!string.IsNullOrEmpty(auth))
-        {
-            Console.WriteLine($"[DEBUG AuthHeader] Path={context.Request.Path} Length={auth.Length} StartsWithBearer={auth.StartsWith("Bearer ")}");
-        }
-        else
-        {
-            Console.WriteLine($"[DEBUG AuthHeader] Path={context.Request.Path} NO AUTH HEADER");
-        }
-    }
-    await next.Invoke();
-});
+// (Önceki debug middleware kaldırıldı)
 
 app.UseXContentTypeOptions();
 app.UseXfo(o => o.Deny());
@@ -168,17 +155,5 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.MapControllers();
-
-// DEBUG: JWT içindeki claim'leri görmek için korumalı WhoAmI endpoint
-app.MapGet("/api/whoami", [Microsoft.AspNetCore.Authorization.Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)] (System.Security.Claims.ClaimsPrincipal user) =>
-{
-    var claims = user.Claims.Select(c => new { c.Type, c.Value }).ToList();
-    return Results.Ok(new
-    {
-        user.Identity?.IsAuthenticated,
-        user.Identity?.Name,
-        Claims = claims
-    });
-});
 
 app.Run();

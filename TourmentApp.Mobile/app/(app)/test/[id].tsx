@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Alert, Image, FlatList, Button } from 'react-native';
+import { View, Text, StyleSheet, Alert, Image, FlatList, Button } from 'react-native';
+import FullScreenLoader from '../../../components/FullScreenLoader';
+import { useColorScheme } from '../../../hooks/use-color-scheme';
+import { Colors } from '../../../constants/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import api from '../../../services/api';
 
@@ -9,6 +12,10 @@ export default function TestDetailScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
   const router = useRouter();
+
+  const colorScheme = useColorScheme() || 'light';
+  const theme = (colorScheme === 'dark' ? 'dark' : 'light') as keyof typeof Colors;
+  const colors = Colors[theme];
 
   useEffect(() => {
     if (!id) return;
@@ -55,29 +62,27 @@ export default function TestDetailScreen() {
     );
   };
 
-  if (isLoading) {
-    return <View style={styles.centered}><ActivityIndicator size="large" /></View>;
-  }
+  if (isLoading) return <FullScreenLoader />;
 
   if (!test) {
-    return <View style={styles.centered}><Text>Test not found.</Text></View>;
+  return <View style={styles.centered}><Text style={{color: colors.text}}>Test not found.</Text></View>;
   }
 
   return (
-    <View style={styles.container}>
-        <Text style={styles.title}>{test.name}</Text>
-        <Text style={styles.description}>{test.description || 'No description.'}</Text>
+  <View style={[styles.container,{backgroundColor: colors.background}]}>
+    <Text style={[styles.title,{color: colors.text}]}>{test.name}</Text>
+    <Text style={[styles.description,{color: colors.text}]}>{test.description || 'No description.'}</Text>
 
         <Text style={styles.optionsTitle}>Options</Text>
-        <FlatList
-            data={test?.options || []}
-            keyExtractor={(item) => item?.id?.toString() || Math.random().toString()}
-            renderItem={({ item }) => (
-                <View key={item?.id || Math.random()} style={styles.optionContainer}>
+    <FlatList
+      data={test?.options || []}
+      keyExtractor={(item, index) => (item?.id ? String(item.id) : `temp-${index}`)}
+      renderItem={({ item }) => (
+        <View style={styles.optionContainer}>
                     {item.imageData && (
                         <Image source={{ uri: `data:image/jpeg;base64,${item.imageData}` }} style={styles.image} />
                     )}
-                    <Text style={styles.optionText}>{item.text}</Text>
+                    <Text style={[styles.optionText,{color: colors.text}]}>{item.text}</Text>
                 </View>
             )}
         />
@@ -91,7 +96,7 @@ export default function TestDetailScreen() {
 
 const styles = StyleSheet.create({
     centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  container: { flex: 1, padding: 16 },
     title: { fontSize: 24, fontWeight: 'bold', marginBottom: 8 },
     description: { fontSize: 16, color: 'gray', marginBottom: 20 },
     optionsTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 10, borderTopColor: '#eee', borderTopWidth: 1, paddingTop: 20 },

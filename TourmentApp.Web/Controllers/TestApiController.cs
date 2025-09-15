@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using TourmentApp.Core;
 using TourmentApp.Service;
 using System.Linq;
+using TourmentApp.Web.Extensions;
 
 namespace TourmentApp.Web.Controllers
 {
@@ -28,7 +29,7 @@ namespace TourmentApp.Web.Controllers
             Console.WriteLine($"GetMyTests called. User authenticated: {User.Identity?.IsAuthenticated}");
             Console.WriteLine($"Authorization header: {Request.Headers["Authorization"]}");
 
-            var userId = GetUserId();
+            var userId = User.GetUserId();
             if (userId == null)
             {
                 Console.WriteLine("Failed to resolve user id from claims (uid/NameIdentifier). Returning Unauthorized");
@@ -40,11 +41,18 @@ namespace TourmentApp.Web.Controllers
             return Ok(tests);
         }
 
+        [HttpGet("all")]
+        public async Task<IActionResult> GetAllTests()
+        {
+            var tests = await _testService.GetAllTestsAsync();
+            return Ok(tests);
+        }
+
         // GET: api/TestApi/5
         [HttpGet("{id}", Name = "GetTest")]
         public async Task<IActionResult> GetTest(int id)
         {
-            var userId = GetUserId();
+            var userId = User.GetUserId();
             if (userId == null) return Unauthorized();
 
             var test = await _testService.GetTestByIdAsync(id);
@@ -71,7 +79,7 @@ namespace TourmentApp.Web.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userId = GetUserId();
+            var userId = User.GetUserId();
             if (userId == null) return Unauthorized();
 
             var newTest = await _testService.CreateTestAsync(request, userId.Value);
@@ -83,7 +91,7 @@ namespace TourmentApp.Web.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTest(int id)
         {
-            var userId = GetUserId();
+            var userId = User.GetUserId();
             if (userId == null) return Unauthorized();
 
             try
@@ -98,22 +106,5 @@ namespace TourmentApp.Web.Controllers
             }
         }
 
-        private int? GetUserId()
-        {
-            // Öncelik custom uid claim'i
-            var uid = User.Claims.FirstOrDefault(c => c.Type == "uid")?.Value;
-            if (int.TryParse(uid, out var parsed)) return parsed;
-
-            // Fallback NameIdentifier
-            var nameId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (int.TryParse(nameId, out parsed)) return parsed;
-
-            // Potansiyel yanlış mapping: NameIdentifier yerine username gelmiş olabilir (harf içeriyorsa logla)
-            if (!string.IsNullOrEmpty(nameId))
-            {
-                Console.WriteLine($"[DEBUG] NameIdentifier claim mevcut ama int parse edilemedi: {nameId}");
-            }
-            return null;
-        }
     }
 }

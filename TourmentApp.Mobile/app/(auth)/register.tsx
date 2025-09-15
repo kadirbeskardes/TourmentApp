@@ -2,7 +2,8 @@
 import { useAuth } from '../../context/AuthContext';
 import { Link } from 'expo-router';
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Alert } from 'react-native';
+import LoadingButton from '../../components/LoadingButton';
 
 export default function Register() {
   const [username, setUsername] = useState('');
@@ -53,11 +54,7 @@ export default function Register() {
         onChangeText={setConfirmPassword}
         secureTextEntry
       />
-      {authLoading ? (
-        <ActivityIndicator style={{ marginVertical: 16 }} />
-      ) : (
-        <Button title="Sign Up" onPress={handleRegister} />
-      )}
+      <LoadingButton title="Sign Up" onPress={handleRegister} loading={authLoading} style={{ marginTop: 8 }} />
       <View style={styles.linkContainer}>
         <Link href="/(auth)/login" asChild>
             <Text style={styles.link}>Already have an account? Sign in</Text>

@@ -2,6 +2,8 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import api from '../services/api';
+import { normalizeApiError } from '../utils/error';
+import { authEvents, AUTH_UNAUTHORIZED } from '../events/authEvents';
 
 // Define the shape of the context
 interface AuthContextType {
@@ -37,37 +39,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
+    let isMounted = true;
     const loadSession = async () => {
       try {
         const token = await SecureStore.getItemAsync('session');
-        console.log('Loading session token:', token ? 'Found' : 'Not found');
         if (token) {
           api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-          setSession(token);
+          if (isMounted) setSession(token);
         }
-      } catch {
-        // Handle error
+      } catch (err) {
+        console.log('Auth load session error', err);
       } finally {
-        setIsLoading(false);
+        if (isMounted) setIsLoading(false);
       }
     };
     loadSession();
 
-    // Check for token changes periodically
-    const checkToken = async () => {
-      const token = await SecureStore.getItemAsync('session');
-      if (!token && session) {
-        // Token was removed by API interceptor, update state
-        console.log('Token was cleared, updating auth state');
-        setSession(null);
-        delete api.defaults.headers.common['Authorization'];
-        router.replace('/login');
-      }
+    const onUnauthorized = () => {
+      console.log('AuthContext received unauthorized event');
+      setSession(null);
+      router.replace('/login');
     };
+    authEvents.on(AUTH_UNAUTHORIZED, onUnauthorized);
 
-    const interval = setInterval(checkToken, 1000);
-    return () => clearInterval(interval);
-  }, [session]);
+    return () => {
+      isMounted = false;
+      authEvents.off(AUTH_UNAUTHORIZED, onUnauthorized);
+    };
+  }, [router]);
 
   const signIn = async (username: string, password: string) => {
     setAuthLoading(true);
@@ -92,10 +91,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error('No token received');
       }
     } catch (e: any) {
-      console.error('SignIn: error', e);
-      const msg = e?.response?.data?.Message || e?.message || 'Sign in error';
-      setAuthError(msg);
-      throw e;
+      const normalized = normalizeApiError(e);
+      console.error('SignIn: error', normalized);
+      setAuthError(normalized.message || 'Sign in error');
+      throw normalized;
     } finally {
       setAuthLoading(false);
     }
@@ -111,7 +110,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Redirect to the login screen after sign out
       router.replace('/login');
     } catch (e: any) {
-      setAuthError(e?.message || 'Sign out error');
+      const normalized = normalizeApiError(e);
+      setAuthError(normalized.message || 'Sign out error');
     } finally {
       setAuthLoading(false);
     }
@@ -125,9 +125,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // After successful registration, sign them in
       await signIn(username, password);
     } catch (e: any) {
-      const msg = e?.response?.data?.Message || e?.message || 'Registration error';
-      setAuthError(msg);
-      throw e;
+      const normalized = normalizeApiError(e);
+      setAuthError(normalized.message || 'Registration error');
+      throw normalized;
     } finally {
       setAuthLoading(false);
     }
