@@ -52,7 +52,7 @@ namespace TourmentApp.Service
             return incompleteRound;
         }
 
-        public async Task<Round> ProcessUserChoiceAsync(int testId, int userId, int winnerOptionId)
+        public async Task<PlayResult> ProcessUserChoiceAsync(int testId, int userId, int winnerOptionId)
         {
             var currentRound = await _context.Rounds
                 .Where(r => r.TestId == testId && r.WinnerOptionId == null)
@@ -62,7 +62,10 @@ namespace TourmentApp.Service
 
             if (currentRound == null)
             {
-                return null;
+                var finalResult = await _context.Results
+                                        .Include(r => r.WinnerOption)
+                                        .FirstOrDefaultAsync(r => r.TestId == testId && r.UserId == userId);
+                return new PlayResult { IsFinished = true, Winner = finalResult?.WinnerOption };
             }
 
             currentRound.WinnerOptionId = winnerOptionId;
@@ -84,35 +87,33 @@ namespace TourmentApp.Service
                 }
                 else
                 {
-                    var nextRoundExists = await _context.Rounds
-                        .AnyAsync(r => r.TestId == testId && r.RoundNumber == currentRound.RoundNumber + 1);
-
-                    if (!nextRoundExists)
+                    var finalWinnerId = winners.First();
+                    var result = new Result
                     {
-                        var result = new Result
-                        {
-                            TestId = testId,
-                            UserId = userId,
-                            WinnerOptionId = winners.First()
-                        };
-                        await _resultRepository.AddAsync(result);
-                        await _resultRepository.SaveChangesAsync();
+                        TestId = testId,
+                        UserId = userId,
+                        WinnerOptionId = finalWinnerId
+                    };
+                    await _resultRepository.AddAsync(result);
+                    await _resultRepository.SaveChangesAsync();
 
-                        var roundsToDelete = await _context.Rounds
-                            .Where(r => r.TestId == testId)
-                            .ToListAsync();
+                    var winnerOption = await _context.Options.FindAsync(finalWinnerId);
 
-                        if (roundsToDelete.Any())
-                        {
-                            _context.Rounds.RemoveRange(roundsToDelete);
-                            await _context.SaveChangesAsync();
-                        }
-                        return null;
+                    var roundsToDelete = await _context.Rounds
+                        .Where(r => r.TestId == testId)
+                        .ToListAsync();
+                    if (roundsToDelete.Any())
+                    {
+                        _context.Rounds.RemoveRange(roundsToDelete);
+                        await _context.SaveChangesAsync();
                     }
+                    
+                    return new PlayResult { IsFinished = true, Winner = winnerOption };
                 }
             }
 
-            return await GetCurrentMatchupAsync(testId, userId);
+            var nextRound = await GetCurrentMatchupAsync(testId, userId);
+            return new PlayResult { IsFinished = false, NextRound = nextRound };
         }
 
         private async Task CreateInitialRounds(int testId)

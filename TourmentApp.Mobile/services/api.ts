@@ -24,26 +24,38 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response, // Pass through successful responses
   async (error) => {
+    const reqUrl: string = error?.config?.url || '';
+    const is401 = error?.response?.status === 401;
+    const isAuthEndpoint = reqUrl.includes('/AuthApi/login') || reqUrl.includes('/AuthApi/register');
+
     const normalized = normalizeApiError(error);
-    if (error.response && error.response.status === 401) {
-      console.log('Authentication Error: 401. Token may be invalid or expired.');
-      try {
-        await SecureStore.deleteItemAsync('session');
-        delete api.defaults.headers.common['Authorization'];
-        console.log('Invalid token removed from storage.');
-      } catch (e) {
-        console.log('Error removing token:', e);
+    // Attach normalized form for consumers
+    try { (error as any).normalized = normalized; } catch { /* ignore */ }
+
+    if (is401) {
+      if (!isAuthEndpoint) {
+        console.log('Authentication Error: 401 (non-auth endpoint). Clearing session.');
+        try {
+          await SecureStore.deleteItemAsync('session');
+          delete api.defaults.headers.common['Authorization'];
+          console.log('Invalid token removed from storage.');
+        } catch (e) {
+          console.log('Error removing token:', e);
+        }
+        emitUnauthorized();
+      } else {
+        console.log('Login/Register 401 received (credentials issue), session not cleared.');
       }
-      emitUnauthorized();
     } else {
       console.log('[API ERROR]', {
         status: normalized.status,
         title: normalized.title,
         message: normalized.message,
         traceId: normalized.traceId,
+        url: reqUrl,
       });
     }
-    return Promise.reject(normalized);
+    return Promise.reject(error);
   }
 );
 

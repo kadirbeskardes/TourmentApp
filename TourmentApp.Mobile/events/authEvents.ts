@@ -1,12 +1,28 @@
-import { EventEmitter } from 'events';
+// Lightweight event emitter implementation (React Native friendly, no Node 'events' dependency)
+type Handler = (...args: any[]) => void;
 
-// Simple singleton event emitter for auth-related events
-class AuthEventBus extends EventEmitter {}
+class SimpleEmitter {
+  private listeners: Record<string, Set<Handler>> = {};
 
-export const authEvents = new AuthEventBus();
+  on(event: string, handler: Handler) {
+    if (!this.listeners[event]) this.listeners[event] = new Set();
+    this.listeners[event].add(handler);
+  }
 
-export const AUTH_UNAUTHORIZED = 'auth:unauthorized';
+  off(event: string, handler: Handler) {
+    this.listeners[event]?.delete(handler);
+  }
 
-export function emitUnauthorized() {
-  authEvents.emit(AUTH_UNAUTHORIZED);
+  emit(event: string, ...args: any[]) {
+    if (!this.listeners[event]) return;
+    // Clone to avoid mutation mid-iteration
+    const handlers = Array.from(this.listeners[event]!);
+    handlers.forEach(h => {
+      try { h(...args); } catch (e) { console.log('[authEvents] handler error', e); }
+    });
+  }
 }
+
+export const authEvents = new SimpleEmitter();
+export const AUTH_UNAUTHORIZED = 'auth:unauthorized';
+export function emitUnauthorized() { authEvents.emit(AUTH_UNAUTHORIZED); }

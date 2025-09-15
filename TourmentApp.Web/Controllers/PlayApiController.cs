@@ -51,15 +51,14 @@ namespace TourmentApp.Web.Controllers
             var userId = User.GetUserId();
             if (userId == null) return Unauthorized();
 
-            var nextRound = await _playService.ProcessUserChoiceAsync(request.TestId, userId.Value, request.WinnerOptionId);
+            var result = await _playService.ProcessUserChoiceAsync(request.TestId, userId.Value, request.WinnerOptionId);
 
-            if (nextRound == null)
+            if (result.IsFinished)
             {
-                // This indicates the tournament is complete
-                return Ok(new { isFinished = true });
+                return Ok(new { isFinished = true, winner = result.Winner });
             }
 
-            return Ok(nextRound);
+            return Ok(result.NextRound);
         }
     }
 }

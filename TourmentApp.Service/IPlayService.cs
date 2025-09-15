@@ -7,6 +7,6 @@ namespace TourmentApp.Service
     public interface IPlayService
     {
         Task<Round> GetCurrentMatchupAsync(int testId, int userId);
-        Task<Round> ProcessUserChoiceAsync(int testId, int userId, int winnerOptionId);
+        Task<PlayResult> ProcessUserChoiceAsync(int testId, int userId, int winnerOptionId);
     }
 }
