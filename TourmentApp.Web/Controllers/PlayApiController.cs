@@ -5,6 +5,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using TourmentApp.Service;
 using TourmentApp.Web.Models;
+using TourmentApp.Web.Extensions;
 
 namespace TourmentApp.Web.Controllers
 {
@@ -24,7 +25,7 @@ namespace TourmentApp.Web.Controllers
         [HttpGet("{testId}/current")]
         public async Task<IActionResult> GetCurrentMatchup(int testId)
         {
-            var userId = GetUserId();
+            var userId = User.GetUserId();
             if (userId == null) return Unauthorized();
 
             var round = await _playService.GetCurrentMatchupAsync(testId, userId.Value);
@@ -47,7 +48,7 @@ namespace TourmentApp.Web.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userId = GetUserId();
+            var userId = User.GetUserId();
             if (userId == null) return Unauthorized();
 
             var nextRound = await _playService.ProcessUserChoiceAsync(request.TestId, userId.Value, request.WinnerOptionId);
@@ -59,18 +60,6 @@ namespace TourmentApp.Web.Controllers
             }
 
             return Ok(nextRound);
-        }
-        private int? GetUserId()
-        {
-            var uid = User.Claims.FirstOrDefault(c => c.Type == "uid")?.Value;
-            if (int.TryParse(uid, out var parsed)) return parsed;
-            var nameId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (int.TryParse(nameId, out parsed)) return parsed;
-            if (!string.IsNullOrEmpty(nameId))
-            {
-                Console.WriteLine($"[DEBUG] NameIdentifier claim int parse edilemedi: {nameId}");
-            }
-            return null;
         }
     }
 }

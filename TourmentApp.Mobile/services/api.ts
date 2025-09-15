@@ -1,5 +1,7 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
+import { emitUnauthorized } from '../events/authEvents';
+import { normalizeApiError } from '../utils/error';
 
 // Production URL - Azure App Service
 const API_URL = 'https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/api';
@@ -22,11 +24,9 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response, // Pass through successful responses
   async (error) => {
-    // Check if the error is a 401 Unauthorized
+    const normalized = normalizeApiError(error);
     if (error.response && error.response.status === 401) {
       console.log('Authentication Error: 401. Token may be invalid or expired.');
-      
-      // Remove the invalid token from secure store
       try {
         await SecureStore.deleteItemAsync('session');
         delete api.defaults.headers.common['Authorization'];
@@ -34,12 +34,16 @@ api.interceptors.response.use(
       } catch (e) {
         console.log('Error removing token:', e);
       }
-      
-      // Don't reload the app - let the UI handle the authentication state change
-      // The AuthContext will detect the missing token and redirect to login
+      emitUnauthorized();
+    } else {
+      console.log('[API ERROR]', {
+        status: normalized.status,
+        title: normalized.title,
+        message: normalized.message,
+        traceId: normalized.traceId,
+      });
     }
-    // For all other errors, just reject the promise
-    return Promise.reject(error);
+    return Promise.reject(normalized);
   }
 );
 

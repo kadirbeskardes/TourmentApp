@@ -1,11 +1,14 @@
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { Stack } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
+import ErrorBoundary from '../components/ErrorBoundary';
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RootLayoutNav />
+      <ErrorBoundary>
+        <RootLayoutNav />
+      </ErrorBoundary>
     </AuthProvider>
   );
 }

@@ -1,12 +1,22 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { FontAwesome } from '@expo/vector-icons';
+import { useColorScheme } from '../../../hooks/use-color-scheme';
+import { Colors } from '../../../constants/theme';
 
 export default function TabLayout() {
+  const { colorScheme } = useColorScheme();
+  const colors = Colors[colorScheme];
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarActiveTintColor: colors.tabIconSelected,
+        tabBarStyle: {
+          backgroundColor: colors.background,
+          borderTopColor: colors.surface,
+        },
       }}>
       <Tabs.Screen
         name="index"

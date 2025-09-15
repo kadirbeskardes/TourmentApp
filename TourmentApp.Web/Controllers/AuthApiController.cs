@@ -68,16 +68,18 @@ namespace TourmentApp.Web.Controllers
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"] ?? string.Empty));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            // Explicit claims:
-            //  - ClaimTypes.Name -> username (UI / logging)
-            //  - uid (custom) -> numeric user id (API'ler bunu kullanacak)
-            //  - ClaimTypes.NameIdentifier bırakıyoruz (geriye dönük) fakat bazı environment'larda SUB mapping çatışması olabildiği için uid kullanacağız.
+            // Minimal ve deterministik claim seti
+            //  Name (username)
+            //  uid (numeric id)
+            //  NameIdentifier (numeric id)
+            //  sub (numeric id - API dış client ayrımı kolay olsun diye)
+            var userIdStr = user.Id.ToString();
             var claims = new[]
             {
                 new Claim(ClaimTypes.Name, user.Username),
-                new Claim("uid", user.Id.ToString()),
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Sub, user.Username),
+                new Claim("uid", userIdStr),
+                new Claim(ClaimTypes.NameIdentifier, userIdStr),
+                new Claim(JwtRegisteredClaimNames.Sub, userIdStr),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 

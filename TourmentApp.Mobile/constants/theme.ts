@@ -1,41 +1,44 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const tintColorLight = '#8a2be2';
+const tintColorDark = '#f0f0f5';
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
+    text: '#0d0d1a',
+    background: '#f0f0f5',
     tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
+    icon: '#0d0d1a',
+    tabIconDefault: '#0d0d1a',
     tabIconSelected: tintColorLight,
+    primary: '#8a2be2',
+    secondary: '#4a1e9e',
+    accent: '#ff3864',
+    surface: '#ffffff',
+    success: '#00cc99',
+    card: '#ffffff',
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
+    text: '#f0f0f5',
+    background: '#0d0d1a',
     tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    icon: '#f0f0f5',
+    tabIconDefault: '#f0f0f5',
+    tabIconSelected: '#8a2be2',
+    primary: '#8a2be2',
+    secondary: '#4a1e9e',
+    accent: '#ff3864',
+    surface: '#1a1a2e',
+    success: '#00cc99',
+    card: 'rgba(26, 26, 46, 0.7)',
   },
 };
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
