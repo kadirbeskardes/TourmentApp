@@ -65,13 +65,19 @@ namespace TourmentApp.Web.Controllers
 
         private string GenerateJwtToken(TourmentApp.Core.User user)
         {
-            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"] ?? string.Empty));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
+            // Explicit claims:
+            //  - ClaimTypes.Name -> username (UI / logging)
+            //  - uid (custom) -> numeric user id (API'ler bunu kullanacak)
+            //  - ClaimTypes.NameIdentifier bırakıyoruz (geriye dönük) fakat bazı environment'larda SUB mapping çatışması olabildiği için uid kullanacağız.
             var claims = new[]
             {
-                new Claim(JwtRegisteredClaimNames.Sub, user.Username),
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim("uid", user.Id.ToString()),
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(JwtRegisteredClaimNames.Sub, user.Username),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 

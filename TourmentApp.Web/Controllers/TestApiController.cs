@@ -27,17 +27,15 @@ namespace TourmentApp.Web.Controllers
         {
             Console.WriteLine($"GetMyTests called. User authenticated: {User.Identity?.IsAuthenticated}");
             Console.WriteLine($"Authorization header: {Request.Headers["Authorization"]}");
-            
-            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            Console.WriteLine($"User ID from claims: {userIdString}");
-            
-            if (!int.TryParse(userIdString, out var userId))
+
+            var userId = GetUserId();
+            if (userId == null)
             {
-                Console.WriteLine("Failed to parse user ID, returning Unauthorized");
+                Console.WriteLine("Failed to resolve user id from claims (uid/NameIdentifier). Returning Unauthorized");
                 return Unauthorized();
             }
 
-            var tests = await _testService.GetTestsByCreatorIdAsync(userId);
+            var tests = await _testService.GetTestsByCreatorIdAsync(userId.Value);
             Console.WriteLine($"Found {tests?.Count()} tests for user {userId}");
             return Ok(tests);
         }
@@ -46,11 +44,8 @@ namespace TourmentApp.Web.Controllers
         [HttpGet("{id}", Name = "GetTest")]
         public async Task<IActionResult> GetTest(int id)
         {
-            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(userIdString, out var userId))
-            {
-                return Unauthorized();
-            }
+            var userId = GetUserId();
+            if (userId == null) return Unauthorized();
 
             var test = await _testService.GetTestByIdAsync(id);
 
@@ -59,7 +54,7 @@ namespace TourmentApp.Web.Controllers
                 return NotFound();
             }
 
-            if (test.CreatorUserId != userId)
+            if (test.CreatorUserId != userId.Value)
             {
                 return Forbid(); // User does not own this test
             }
@@ -76,13 +71,10 @@ namespace TourmentApp.Web.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(userIdString, out var userId))
-            {
-                return Unauthorized();
-            }
+            var userId = GetUserId();
+            if (userId == null) return Unauthorized();
 
-            var newTest = await _testService.CreateTestAsync(request, userId);
+            var newTest = await _testService.CreateTestAsync(request, userId.Value);
 
             return CreatedAtAction(nameof(GetTest), new { id = newTest.Id }, newTest);
         }
@@ -91,16 +83,12 @@ namespace TourmentApp.Web.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTest(int id)
         {
-            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(userIdString, out var userId))
-            {
-                return Unauthorized();
-            }
+            var userId = GetUserId();
+            if (userId == null) return Unauthorized();
 
             try
             {
-                // The service layer should enforce ownership, but we can double-check here if needed.
-                await _testService.DeleteTestAsync(id, userId);
+                await _testService.DeleteTestAsync(id, userId.Value);
                 return NoContent();
             }
             catch (System.Exception ex) // Catch potential exceptions if test not found or user not owner
@@ -108,6 +96,24 @@ namespace TourmentApp.Web.Controllers
                 // Log the exception
                 return Forbid(ex.Message);
             }
+        }
+
+        private int? GetUserId()
+        {
+            // Öncelik custom uid claim'i
+            var uid = User.Claims.FirstOrDefault(c => c.Type == "uid")?.Value;
+            if (int.TryParse(uid, out var parsed)) return parsed;
+
+            // Fallback NameIdentifier
+            var nameId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (int.TryParse(nameId, out parsed)) return parsed;
+
+            // Potansiyel yanlış mapping: NameIdentifier yerine username gelmiş olabilir (harf içeriyorsa logla)
+            if (!string.IsNullOrEmpty(nameId))
+            {
+                Console.WriteLine($"[DEBUG] NameIdentifier claim mevcut ama int parse edilemedi: {nameId}");
+            }
+            return null;
         }
     }
 }
