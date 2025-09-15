@@ -42,12 +42,17 @@ namespace TourmentApp.Web.Controllers
         public async Task<IActionResult> SubmitChoice(int testId, int winnerOptionId)
         {
             var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var nextMatchup = await _playService.ProcessUserChoiceAsync(testId, userId, winnerOptionId);
-            if (nextMatchup == null)
+            var result = await _playService.ProcessUserChoiceAsync(testId, userId, winnerOptionId);
+
+            if (result.IsFinished)
             {
-                ViewBag.TestId = testId; // Pass TestId to ViewBag when test is complete
+                // Test is complete, redirect to the statistics page.
+                var test = await _testService.GetTestByIdAsync(testId);
+                return RedirectToAction("Statistics", "Test", new { slug = test.Slug });
             }
-            return PartialView("_MatchupPartial", nextMatchup);
+
+            // Test is not finished, return the next matchup.
+            return PartialView("_MatchupPartial", result.NextRound);
         }
     }
 }

@@ -5,8 +5,9 @@ import { useColorScheme } from '../../../hooks/use-color-scheme';
 import { Colors } from '../../../constants/theme';
 
 export default function TabLayout() {
-  const { colorScheme } = useColorScheme();
-  const colors = Colors[colorScheme];
+  const colorScheme = useColorScheme() || 'light';
+  const theme = (colorScheme === 'dark' ? 'dark' : 'light') as keyof typeof Colors;
+  const colors = Colors[theme];
 
   return (
     <Tabs
@@ -37,6 +38,13 @@ export default function TabLayout() {
         options={{
           title: 'Play',
           tabBarIcon: ({ color, size }) => <FontAwesome name="gamepad" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: 'Settings',
+          tabBarIcon: ({ color, size }) => <FontAwesome name="cog" size={size} color={color} />,
         }}
       />
     </Tabs>

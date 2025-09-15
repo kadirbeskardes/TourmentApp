@@ -1,32 +1,114 @@
 
 import { useAuth } from '../../../context/AuthContext';
-import { View, Text, Button, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, FlatList, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useColorScheme } from '../../../hooks/use-color-scheme';
 import { Colors } from '../../../constants/theme';
+import { useRouter } from 'expo-router';
+import Card from '../../../components/Card';
+import ActionButton from '../../../components/ActionButton';
+import api from '../../../services/api';
+
+interface Test {
+  id: number;
+  name: string;
+  isActive: boolean;
+  // Add other properties from your Test model as needed
+}
 
 export default function HomeScreen() {
-  const { signOut, authLoading, authError, clearAuthError } = useAuth();
+  const { user } = useAuth();
   const colorScheme = useColorScheme() || 'light';
   const theme = (colorScheme === 'dark' ? 'dark' : 'light') as keyof typeof Colors;
   const colors = Colors[theme];
+  const router = useRouter();
 
-  React.useEffect(() => {
-    if (authError) {
-      Alert.alert('Sign Out Error', authError, [{ text: 'OK', onPress: clearAuthError }]);
-    }
-  }, [authError, clearAuthError]);
+  const [activeTests, setActiveTests] = useState<Test[]>([]);
+  const [finishedTests, setFinishedTests] = useState<Test[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTests = async () => {
+      try {
+        setLoading(true);
+        const { data } = await api.get<Test[]>('/TestApi/my-tests');
+        setActiveTests(data.filter(t => t.isActive));
+        setFinishedTests(data.filter(t => !t.isActive));
+      } catch (error) {
+        console.error("Failed to fetch tests", error);
+        // Optionally, show an error message to the user
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTests();
+  }, []);
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}> 
-      <Text style={[styles.title, { color: colors.text }]}>Welcome!</Text>
-      <Text style={[styles.subtitle, { color: colors.text }]}>You are now logged in.</Text>
-      {authLoading ? (
-        <ActivityIndicator style={{ marginVertical: 16 }} color={colors.primary} />
-      ) : (
-        <Button title="Sign Out" onPress={signOut} color={colors.primary} />
-      )}
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Text style={[styles.header, { color: colors.text }]}>Welcome, {user?.username || '...'}!</Text>
+        <Text style={[styles.subtitle, { color: colors.text }]}>What would you like to do today?</Text>
+
+        <View style={styles.actionsContainer}>
+          <ActionButton
+            title="Create Test"
+            icon="plus-square-o"
+            onPress={() => router.push('/test/create')}
+          />
+          <ActionButton
+            title="Browse Tests"
+            icon="search"
+            onPress={() => router.push('/tests')}
+            color={colors.secondary}
+          />
+        </View>
+
+        {loading ? (
+          <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 20 }} />
+        ) : (
+          <>
+            {activeTests.length > 0 && (
+              <Card>
+                <Text style={[styles.cardTitle, { color: colors.text }]}>Active Tournaments</Text>
+                <FlatList
+                  data={activeTests}
+                  keyExtractor={(item) => item.id.toString()}
+                  renderItem={({ item }) => (
+                    <View style={styles.listItem}>
+                      <Text style={{ color: colors.text }}>{item.name}</Text>
+                    </View>
+                  )}
+                />
+              </Card>
+            )}
+
+            {finishedTests.length > 0 && (
+              <Card>
+                <Text style={[styles.cardTitle, { color: colors.text }]}>Finished Tournaments</Text>
+                <FlatList
+                  data={finishedTests}
+                  keyExtractor={(item) => item.id.toString()}
+                  renderItem={({ item }) => (
+                    <View style={styles.listItem}>
+                      <Text style={{ color: colors.text }}>{item.name}</Text>
+                      {/* You can add result info here if available */}
+                    </View>
+                  )}
+                />
+              </Card>
+            )}
+
+            {!activeTests.length && !finishedTests.length && (
+                 <Card>
+                    <Text style={{color: colors.text, textAlign: 'center'}}>No tournaments found. Create one to get started!</Text>
+                 </Card>
+            )}
+          </>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -34,17 +116,35 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+  },
+  scrollContent: {
     padding: 16,
   },
-  title: {
-    fontSize: 24,
+  header: {
+    fontSize: 32,
     fontWeight: 'bold',
-    marginBottom: 8,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 18,
+    color: 'gray',
     marginBottom: 24,
+  },
+  actionsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  cardTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 12,
+  },
+  listItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
   },
 });

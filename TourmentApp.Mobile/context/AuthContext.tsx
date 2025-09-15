@@ -5,12 +5,18 @@ import api from '../services/api';
 import { normalizeApiError } from '../utils/error';
 import { authEvents, AUTH_UNAUTHORIZED } from '../events/authEvents';
 
+// Define the user object shape
+interface User {
+  username: string;
+}
+
 // Define the shape of the context
 interface AuthContextType {
   signIn: (username: string, password: string) => Promise<void>;
   signOut: () => void;
   register: (username: string, password: string) => Promise<void>;
   session?: string | null;
+  user?: User | null;
   isLoading: boolean;
   authLoading: boolean;
   authError: string | null;
@@ -31,34 +37,38 @@ export function useAuth() {
 // Provider component
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  // Router instance for navigation
   const router = useRouter();
 
   useEffect(() => {
     let isMounted = true;
-    const loadSession = async () => {
+    const loadSessionAndUser = async () => {
       try {
         const token = await SecureStore.getItemAsync('session');
-        if (token) {
+        if (token && isMounted) {
           api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-          if (isMounted) setSession(token);
+          setSession(token);
+          // Fetch user data after setting session
+          const { data } = await api.get('/AuthApi/me');
+          if (isMounted) setUser(data);
         }
       } catch (err) {
         console.log('Auth load session error', err);
+        // If token is invalid, it might throw here, so we sign out
+        await signOut();
       } finally {
         if (isMounted) setIsLoading(false);
       }
     };
-    loadSession();
+
+    loadSessionAndUser();
 
     const onUnauthorized = () => {
-      console.log('AuthContext received unauthorized event');
-      setSession(null);
-      router.replace('/login');
+      signOut();
     };
     authEvents.on(AUTH_UNAUTHORIZED, onUnauthorized);
 
@@ -66,33 +76,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isMounted = false;
       authEvents.off(AUTH_UNAUTHORIZED, onUnauthorized);
     };
-  }, [router]);
+  }, []);
 
   const signIn = async (username: string, password: string) => {
     setAuthLoading(true);
     setAuthError(null);
     try {
-      console.log('SignIn: sending login request', { username });
       const response = await api.post('/AuthApi/login', { username, password });
-      console.log('SignIn: response', response);
       const token = response.data.token;
-      console.log('SignIn: received token', token);
       if (token) {
-        try {
-          await SecureStore.setItemAsync('session', token);
-          console.log('SignIn: token saved to SecureStore');
-        } catch (err) {
-          console.error('SignIn: SecureStore error', err);
-        }
+        await SecureStore.setItemAsync('session', token);
         api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
         setSession(token);
+        // Fetch user data after sign in
+        const { data } = await api.get('/AuthApi/me');
+        setUser(data);
       } else {
-        setAuthError('No token received.');
         throw new Error('No token received');
       }
     } catch (e: any) {
-      const normalized = normalizeApiError(e);
-      console.error('SignIn: error', normalized);
+      const normalized = e?.normalized ? e.normalized : normalizeApiError(e);
       setAuthError(normalized.message || 'Sign in error');
       throw normalized;
     } finally {
@@ -106,11 +109,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await SecureStore.deleteItemAsync('session');
       delete api.defaults.headers.common['Authorization'];
+      setUser(null);
       setSession(null);
-      // Redirect to the login screen after sign out
       router.replace('/login');
     } catch (e: any) {
-      const normalized = normalizeApiError(e);
+      const normalized = e?.normalized ? e.normalized : normalizeApiError(e);
       setAuthError(normalized.message || 'Sign out error');
     } finally {
       setAuthLoading(false);
@@ -122,10 +125,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthError(null);
     try {
       await api.post('/AuthApi/register', { username, password });
-      // After successful registration, sign them in
       await signIn(username, password);
     } catch (e: any) {
-      const normalized = normalizeApiError(e);
+      const normalized = e?.normalized ? e.normalized : normalizeApiError(e);
       setAuthError(normalized.message || 'Registration error');
       throw normalized;
     } finally {
@@ -139,6 +141,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signOut,
     register,
     session,
+    user,
     isLoading,
     authLoading,
     authError,

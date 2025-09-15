@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
@@ -61,6 +62,18 @@ namespace TourmentApp.Web.Controllers
             }
 
             return Unauthorized(new { Message = "Invalid credentials" });
+        }
+
+        [Authorize]
+        [HttpGet("me")]
+        public IActionResult GetMe()
+        {
+            var username = User.Identity?.Name;
+            if (username == null)
+            {
+                return Unauthorized();
+            }
+            return Ok(new { username });
         }
 
         private string GenerateJwtToken(TourmentApp.Core.User user)

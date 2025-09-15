@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
-  View, Text, StyleSheet, ActivityIndicator, Pressable, Image, Dimensions, Animated
+  View, Text, StyleSheet, ActivityIndicator, Pressable, Image, Dimensions, Animated, Alert
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import api from '../../../services/api';
@@ -11,79 +11,107 @@ import { FontAwesome } from '@expo/vector-icons';
 
 const { width } = Dimensions.get('window');
 
+// Define types for our data to improve code quality
+interface Option {
+  id: number;
+  text: string;
+  imageData: string;
+}
+
+interface Round {
+  roundNumber: number;
+  option1: Option;
+  option2: Option;
+}
+
+type GameStatus = 'loading' | 'playing' | 'voting' | 'finished';
+
 export default function PlayGameScreen() {
   const { testId } = useLocalSearchParams();
-  const [round, setRound] = useState<any>(null);
-  const [isFinished, setIsFinished] = useState(false);
-  const [winner, setWinner] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isVoting, setIsVoting] = useState(false);
   const router = useRouter();
+
+  // State Management
+  const [status, setStatus] = useState<GameStatus>('loading');
+  const [round, setRound] = useState<Round | null>(null);
+  const [winner, setWinner] = useState<Option | null>(null);
+  
+  // Theme and Colors
   const colorScheme = useColorScheme() || 'light';
   const theme = (colorScheme === 'dark' ? 'dark' : 'light') as keyof typeof Colors;
   const colors = Colors[theme];
 
+  // Animations
   const scaleAnim = useRef(new Animated.Value(1)).current;
+  const fadeInAnim = useRef(new Animated.Value(0)).current;
 
   const fetchCurrentMatchup = useCallback(async () => {
     try {
       const response = await api.get(`/PlayApi/${testId}/current`);
       if (response.data.isFinished) {
-        if (round?.winnerOption) {
-            setWinner(round.winnerOption);
-        }
-        setIsFinished(true);
+        // If the game is already finished when loading, get the winner
+        const winnerResponse = await api.post('/PlayApi/choose', { testId: Number(testId), winnerOptionId: -1 }); // Send invalid choice to get winner
+        setWinner(winnerResponse.data.winner);
+        setStatus('finished');
       } else {
         setRound(response.data);
+        setStatus('playing');
       }
     } catch (error) {
       console.error('Failed to fetch matchup', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [testId, round?.winnerOption]);
+      Alert.alert('Error', 'Could not load the game. Please try again later.');
+      router.back();
+    } 
+  }, [testId, router]);
 
   useEffect(() => {
     fetchCurrentMatchup();
-  }, [testId, fetchCurrentMatchup]);
+  }, [fetchCurrentMatchup]);
+
+  useEffect(() => {
+    if (status === 'playing' || status === 'finished') {
+      Animated.timing(fadeInAnim, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [status, fadeInAnim]);
 
   const handleChoice = async (winnerOptionId: number) => {
-    setIsVoting(true);
-    Animated.timing(scaleAnim, {
-      toValue: 1.05,
-      duration: 200,
-      useNativeDriver: true,
-    }).start();
+    setStatus('voting');
+    Animated.sequence([
+      Animated.timing(scaleAnim, { toValue: 1.05, duration: 150, useNativeDriver: true }),
+      Animated.timing(scaleAnim, { toValue: 1, duration: 150, useNativeDriver: true })
+    ]).start();
 
     try {
       const response = await api.post('/PlayApi/choose', {
         testId: Number(testId),
         winnerOptionId,
       });
+      
       if (response.data.isFinished) {
-        const finalWinner = round.option1.id === winnerOptionId ? round.option1 : round.option2;
-        setWinner(finalWinner);
-        setIsFinished(true);
+        setWinner(response.data.winner);
+        setStatus('finished');
       } else {
         setRound(response.data);
+        setStatus('playing');
       }
     } catch (error) {
       console.error('Failed to process choice', error);
-    } finally {
-      setIsVoting(false);
-      Animated.timing(scaleAnim, {
-        toValue: 1,
-        duration: 200,
-        useNativeDriver: true,
-      }).start();
+      Alert.alert('Error', 'An error occurred while submitting your choice.');
+      setStatus('playing'); // Revert to playing status on error
     }
   };
 
-  if (isLoading) return <FullScreenLoader />;
+  // Render based on status
+  if (status === 'loading') {
+    return <FullScreenLoader />;
+  }
 
-  if (isFinished) {
+  if (status === 'finished') {
     return (
-      <View style={[styles.centered, { backgroundColor: colors.background }]}>
+      <Animated.View style={[styles.centered, { backgroundColor: colors.background, opacity: fadeInAnim }]}>
         <FontAwesome name="trophy" size={100} color={colors.accent} />
         <Text style={[styles.title, { color: colors.text }]}>Tournament Complete!</Text>
         {winner && (
@@ -93,8 +121,8 @@ export default function PlayGameScreen() {
             <Text style={[styles.winnerText, { color: colors.text }]}>{winner.text}</Text>
           </View>
         )}
-         <Pressable onPress={() => router.back()}><Text style={{color: colors.primary, marginTop: 20}}>Back to list</Text></Pressable>
-      </View>
+         <Pressable onPress={() => router.push('/(app)/(tabs)/tests')}><Text style={{color: colors.primary, marginTop: 20}}>Back to Tests</Text></Pressable>
+      </Animated.View>
     );
   }
 
@@ -107,20 +135,20 @@ export default function PlayGameScreen() {
         <Text style={[styles.roundTitle, { color: colors.primary }]}>{`Round ${round.roundNumber}`}</Text>
         <View style={styles.matchupContainer}>
             <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-                <Pressable style={[styles.optionCard, { backgroundColor: colors.card }]} onPress={() => !isVoting && handleChoice(round.option1.id)} disabled={isVoting}>
+                <Pressable style={[styles.optionCard, { backgroundColor: colors.card }]} onPress={() => status !== 'voting' && handleChoice(round.option1.id)} disabled={status === 'voting'}>
                     {round.option1.imageData && <Image source={{ uri: `data:image/jpeg;base64,${round.option1.imageData}` }} style={styles.image} />}
                     <Text style={[styles.optionText, { color: colors.text }]}>{round.option1.text}</Text>
                 </Pressable>
             </Animated.View>
             <Text style={[styles.vsText, { color: colors.accent }]}>VS</Text>
             <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-                <Pressable style={[styles.optionCard, { backgroundColor: colors.card }]} onPress={() => !isVoting && handleChoice(round.option2.id)} disabled={isVoting}>
+                <Pressable style={[styles.optionCard, { backgroundColor: colors.card }]} onPress={() => status !== 'voting' && handleChoice(round.option2.id)} disabled={status === 'voting'}>
                     {round.option2.imageData && <Image source={{ uri: `data:image/jpeg;base64,${round.option2.imageData}` }} style={styles.image} />}
                     <Text style={[styles.optionText, { color: colors.text }]}>{round.option2.text}</Text>
                 </Pressable>
             </Animated.View>
         </View>
-        {isVoting && <ActivityIndicator style={{marginTop: 20}} size="large" color={colors.primary} />}
+        {status === 'voting' && <ActivityIndicator style={{marginTop: 20}} size="large" color={colors.primary} />}
     </View>
   );
 }
