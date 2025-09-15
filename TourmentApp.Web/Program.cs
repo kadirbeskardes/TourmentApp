@@ -63,14 +63,14 @@ builder.Services.AddAuthentication(options =>
         {
             OnAuthenticationFailed = context =>
             {
-                var loggerFactory = app.Services.GetRequiredService<ILoggerFactory>();
+                var loggerFactory = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>();
                 var logger = loggerFactory.CreateLogger(nameof(JwtBearerEvents));
                 logger.LogError(context.Exception, "JWT Authentication failed: {ExceptionMessage}", context.Exception.Message);
                 return Task.CompletedTask;
             },
             OnTokenValidated = context =>
             {
-                var loggerFactory = app.Services.GetRequiredService<ILoggerFactory>();
+                var loggerFactory = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>();
                 var logger = loggerFactory.CreateLogger(nameof(JwtBearerEvents));
                 logger.LogInformation("JWT Token validated successfully for user: {UserName}", context.Principal?.Identity?.Name);
                 return Task.CompletedTask;
