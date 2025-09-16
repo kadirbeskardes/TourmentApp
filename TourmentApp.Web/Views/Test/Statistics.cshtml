@@ -7,7 +7,7 @@
 @{
     ViewData["Title"] = Localizer["TestStatistics"];
 }
-
+<div class="container">
 <h2>@Localizer["StatisticsFor", Model.Test.Name]</h2>
 
 <div>
@@ -44,4 +44,5 @@
 </div>
 <div>
     <a asp-action="Details" asp-route-id="@Model.Test.Id">@Localizer["BackToTestDetails"]</a>
+</div>
 </div>

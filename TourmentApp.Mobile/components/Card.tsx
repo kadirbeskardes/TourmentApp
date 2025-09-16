@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { useColorScheme } from '../../hooks/use-color-scheme';
+import { useColorScheme } from '../hooks/use-color-scheme';
 import { Colors } from '../../constants/theme';
 
 interface CardProps {
