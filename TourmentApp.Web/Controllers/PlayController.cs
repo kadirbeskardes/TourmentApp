@@ -32,7 +32,11 @@ namespace TourmentApp.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> GetMatchup(int testId)
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userIdClaim) || !int.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized();
+            }
             var matchup = await _playService.GetCurrentMatchupAsync(testId, userId);
             return PartialView("_MatchupPartial", matchup);
         }
@@ -41,14 +45,24 @@ namespace TourmentApp.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SubmitChoice(int testId, int winnerOptionId)
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userIdClaim) || !int.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized();
+            }
             var result = await _playService.ProcessUserChoiceAsync(testId, userId, winnerOptionId);
 
             if (result.IsFinished)
             {
-                // Test is complete, redirect to the statistics page.
+                // Test is complete. Instead of redirect (which would embed a full HTML layout inside the AJAX container
+                // and produce a duplicated navbar), return a small JSON payload so the client can perform a full
+                // navigation on the top window.
                 var test = await _testService.GetTestByIdAsync(testId);
-                return RedirectToAction("Statistics", "Test", new { slug = test.Slug });
+                return Json(new
+                {
+                    finished = true,
+                    redirectUrl = Url.Action("Statistics", "Test", new { slug = test.Slug })
+                });
             }
 
             // Test is not finished, return the next matchup.

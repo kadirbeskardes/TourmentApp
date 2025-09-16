@@ -7,6 +7,7 @@
 
 @{
     ViewData["Title"] = Localizer["Test Details"];
+    ViewData["FullWidth"] = true;
     var playUrl = Url.Action("Index", "Play", new { slug = Model.Slug }, Context.Request.Scheme);
 }
 

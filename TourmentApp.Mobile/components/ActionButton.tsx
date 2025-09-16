@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import { useColorScheme } from '../../hooks/use-color-scheme';
+import { useColorScheme } from '../hooks/use-color-scheme';
 import { Colors } from '../../constants/theme';
 
 interface ActionButtonProps {
