@@ -22,8 +22,10 @@ namespace TourmentApp.Web.Controllers
             _testService = testService;
         }
 
-        // GET: api/TestApi
+        // GET: api/TestApi  (current user's tests)
+        // Also exposed as GET: api/TestApi/my-tests (alias for clarity on mobile)
         [HttpGet]
+        [HttpGet("my-tests")]
         public async Task<IActionResult> GetMyTests()
         {
             Console.WriteLine($"GetMyTests called. User authenticated: {User.Identity?.IsAuthenticated}");

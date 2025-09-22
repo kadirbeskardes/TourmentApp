@@ -13,8 +13,9 @@ import api from '../../../services/api';
 interface Test {
   id: number;
   name: string;
-  isActive: boolean;
-  // Add other properties from your Test model as needed
+  description?: string;
+  slug?: string;
+  // Extend with other Test model properties as needed
 }
 
 export default function HomeScreen() {
@@ -32,9 +33,12 @@ export default function HomeScreen() {
     const fetchTests = async () => {
       try {
         setLoading(true);
-        const { data } = await api.get<Test[]>('/TestApi/my-tests');
-        setActiveTests(data.filter(t => t.isActive));
-        setFinishedTests(data.filter(t => !t.isActive));
+  // NOTE: Backend exposes current user's tests at GET /api/TestApi (alias /api/TestApi/my-tests also added server-side)
+  // The previous path '/TestApi/my-tests' caused a 400 because it matched the 'GET /api/TestApi/{id}' route with a non-int segment.
+  const { data } = await api.get<Test[]>('/TestApi');
+  // 'isActive' property does not exist on Test model yet; treat all as active for now.
+  setActiveTests(data);
+  setFinishedTests([]);
       } catch (error) {
         console.error("Failed to fetch tests", error);
         // Optionally, show an error message to the user
