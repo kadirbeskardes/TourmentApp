@@ -71,10 +71,12 @@ namespace TourmentApp.Web.Controllers
                         using (var memoryStream = new MemoryStream())
                         {
                             await optionViewModel.Image.CopyToAsync(memoryStream);
+                            var imageBytes = memoryStream.ToArray();
+                            var base64String = Convert.ToBase64String(imageBytes);
                             createTestRequest.Options.Add(new CreateOptionRequest
                             {
                                 Text = optionViewModel.Text,
-                                ImageData = memoryStream.ToArray()
+                                ImageData = base64String
                             });
                         }
                         }
