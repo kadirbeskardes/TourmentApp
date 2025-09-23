@@ -83,12 +83,12 @@ namespace TourmentApp.Web.Controllers
                     }
 
                     var test = await _testService.CreateTestAsync(createTestRequest, userId);
-                    TempData["SuccessMessage"] = _localizer["Test created successfully!"];
+                    TempData["SuccessMessage"] = _localizer["Test created successfully!"].ToString();
                     return RedirectToAction("Details", new { slug = test.Slug });
                 }
                 catch (Exception ex)
                 {
-                    TempData["ErrorMessage"] = _localizer["An error occurred while creating the test: {0}", ex.Message];
+                    TempData["ErrorMessage"] = _localizer["An error occurred while creating the test: {0}", ex.Message].ToString();
                     return View(model);
                 }
             }
@@ -100,7 +100,7 @@ namespace TourmentApp.Web.Controllers
         public async Task<IActionResult> Backfill()
         {
             await _testService.BackfillSlugsAsync();
-            TempData["SuccessMessage"] = _localizer["All existing tests have been updated with slugs."];
+            TempData["SuccessMessage"] = _localizer["All existing tests have been updated with slugs."].ToString();
             return RedirectToAction("Index");
         }
 
@@ -151,16 +151,16 @@ namespace TourmentApp.Web.Controllers
                 }
                 
                 await _testService.DeleteTestAsync(test.Id, userId);
-                TempData["SuccessMessage"] = _localizer["Test deleted successfully."];
+                TempData["SuccessMessage"] = _localizer["Test deleted successfully."].ToString();
             }
             catch (UnauthorizedAccessException)
             {
-                TempData["ErrorMessage"] = _localizer["You are not authorized to delete this test."];
+                TempData["ErrorMessage"] = _localizer["You are not authorized to delete this test."].ToString();
                 return RedirectToAction("Details", new { slug });
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = _localizer["An error occurred while deleting the test: {0}", ex.Message];
+                TempData["ErrorMessage"] = _localizer["An error occurred while deleting the test: {0}", ex.Message].ToString();
                 return RedirectToAction("Details", new { slug });
             }
 
