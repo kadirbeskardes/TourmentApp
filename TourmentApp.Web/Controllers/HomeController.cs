@@ -41,6 +41,11 @@ public class HomeController : Controller
         return View(viewModel);
     }
 
+    public IActionResult Privacy()
+    {
+        return View();
+    }
+
     public IActionResult About()
     {
         return View();
