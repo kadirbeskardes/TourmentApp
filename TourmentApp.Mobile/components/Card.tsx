@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useColorScheme } from '../hooks/use-color-scheme';
-import { Colors } from '../../constants/theme';
+import { Colors } from '../constants/theme';
 
 interface CardProps {
   children: React.ReactNode;
