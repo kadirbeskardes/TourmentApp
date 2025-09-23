@@ -11,6 +11,7 @@ using System.Text;
 using System.Security.Claims;
 using TourmentApp.Web.Middleware;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -107,11 +108,32 @@ builder.Services.AddAuthentication(options =>
             }
         };
     });
+// Response Compression
+builder.Services.AddResponseCompression(opts =>
+{
+    opts.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(new[]
+    {
+        "application/octet-stream",
+        "image/svg+xml",
+        "text/css",
+        "application/javascript"
+    });
+    opts.EnableForHttps = true;
+});
+
+// Memory Cache
+builder.Services.AddMemoryCache();
+
+// Response Caching
+builder.Services.AddResponseCaching();
+
 builder.Services.AddApplicationInsightsTelemetry();
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+app.UseResponseCompression();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -121,18 +143,49 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Static files -> Routing -> CORS -> Auth
-app.UseStaticFiles();
+// Response Caching
+app.UseResponseCaching();
+
+// Static files with caching -> Routing -> CORS -> Auth
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        const int durationInSeconds = 60 * 60 * 24 * 30; // 30 days
+        ctx.Context.Response.Headers.Append("Cache-Control", $"public,max-age={durationInSeconds}");
+    }
+});
 app.UseRouting();
+
+// Authentication and Authorization MUST come before exception handling for proper auth context
+app.UseAuthentication();
+app.UseAuthorization();
+
 // Global exception handling (API friendly ProblemDetails responses)
 app.UseGlobalExceptionHandling();
 app.UseCors("AllowMobileApp");
 
-// (Önceki debug middleware kaldırıldı)
-
+// Security Headers
 app.UseXContentTypeOptions();
-app.UseXfo(o => o.Deny());
-app.UseCsp(o => o.BlockAllMixedContent());
+app.UseReferrerPolicy(opts => opts.NoReferrer());
+app.UseXXssProtection(opts => opts.EnabledWithBlockMode());
+app.UseXfo(opts => opts.Deny());
+
+// Content Security Policy
+app.UseCsp(opts => opts
+    .BlockAllMixedContent()
+    .StyleSources(s => s.Self()
+        .CustomSources("https://fonts.googleapis.com", "https://cdnjs.cloudflare.com")
+        .UnsafeInline()) // Required for inline styles
+    .FontSources(s => s.Self().CustomSources("https://fonts.gstatic.com", "https://cdnjs.cloudflare.com"))
+    .FormActions(s => s.Self())
+    .FrameAncestors(s => s.None())
+    .ImageSources(s => s.Self().CustomSources("data:", "https:"))
+    .ScriptSources(s => s.Self()
+        .CustomSources("https://cdnjs.cloudflare.com")
+        .UnsafeInline() // Required for inline scripts - consider moving to external files
+        .UnsafeEval()) // Required for some frameworks - try to remove if possible
+);
 
 var supportedCultures = new[]
 {
@@ -147,8 +200,21 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedUICultures = supportedCultures
 });
 
-app.UseAuthentication();
-app.UseAuthorization();
+// Add health check endpoint
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
+
+// Add robots.txt and sitemap.xml endpoints
+app.MapGet("/robots.txt", async context =>
+{
+    context.Response.ContentType = "text/plain";
+    await context.Response.SendFileAsync("wwwroot/robots.txt");
+});
+
+app.MapGet("/sitemap.xml", async context =>
+{
+    context.Response.ContentType = "application/xml";
+    await context.Response.SendFileAsync("wwwroot/sitemap.xml");
+});
 
 app.MapControllerRoute(
     name: "default",

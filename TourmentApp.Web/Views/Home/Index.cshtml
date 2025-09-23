@@ -6,14 +6,16 @@
 
 @{
     ViewData["Title"] = Localizer["Home Page"];
+    ViewData["Description"] = "Testival - Festival of Tests! Create engaging quizzes and tournaments. Interactive platform for educational competitions, fun games, and decision-making tournaments.";
+    ViewData["Keywords"] = "testival, quiz, tournament, competition, interactive, education, game, test, fun, decision making, bracket, festival";
 }
 
 
 <section class="hero-section text-center py-5">
     <div class="container">
         <div class="hero-content">
-            <h1 class="hero-title">@Localizer["WelcomeToQuizFun"]</h1>
-            <p class="hero-subtitle">@Localizer["HeroSubtitle"]</p>
+            <h1 class="hero-title">🎪 Welcome to Testival! 🎪</h1>
+            <p class="hero-subtitle">Festival of Tests & Quizzes - Where Learning Meets Fun!</p>
 
             
             <div class="row justify-content-center my-5">
@@ -46,7 +48,7 @@
 <div class="container mt-5">
 
     
-    @if (User.Identity.IsAuthenticated && Model.UserCreatedTests.Any())
+    @if (User.Identity?.IsAuthenticated == true && Model?.UserCreatedTests?.Any() == true)
     {
         <h2 class="section-title">@Localizer["YourCreatedTests"]</h2>
         <div class="tests-grid">
@@ -78,7 +80,7 @@
 
     
     <h2 class="section-title">@Localizer["Recently Created Tests"]</h2>
-    @if (Model.RecentTests != null && Model.RecentTests.Any())
+    @if (Model?.RecentTests != null && Model.RecentTests.Any())
     {
         <div class="tests-grid">
             @foreach (var test in Model.RecentTests)

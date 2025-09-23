@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/</loc>
+        <lastmod>2025-09-23</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>1.0</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/" />
+        <xhtml:link rel="alternate" hreflang="tr" href="https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/?culture=tr" />
+    </url>
+    <url>
+        <loc>https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/Home/About</loc>
+        <lastmod>2025-09-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/Home/About" />
+        <xhtml:link rel="alternate" hreflang="tr" href="https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/Home/About?culture=tr" />
+    </url>
+    <url>
+        <loc>https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/Account/Register</loc>
+        <lastmod>2025-09-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/Account/Register" />
+        <xhtml:link rel="alternate" hreflang="tr" href="https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/Account/Register?culture=tr" />
+    </url>
+    <url>
+        <loc>https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/Account/Login</loc>
+        <lastmod>2025-09-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/Account/Login" />
+        <xhtml:link rel="alternate" hreflang="tr" href="https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/Account/Login?culture=tr" />
+    </url>
+</urlset>

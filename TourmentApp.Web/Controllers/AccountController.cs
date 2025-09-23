@@ -84,5 +84,17 @@ namespace TourmentApp.Web.Controllers
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Index", "Home");
         }
+
+        [HttpGet]
+        public IActionResult AuthStatus()
+        {
+            var isAuthenticated = User.Identity?.IsAuthenticated == true;
+            var username = isAuthenticated ? User.Identity?.Name : null;
+            
+            return Json(new { 
+                isAuthenticated = isAuthenticated,
+                username = username
+            });
+        }
     }
 }

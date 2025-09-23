@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /Account/
+Disallow: /Test/Create
+Disallow: /Test/Edit/
+Disallow: /Test/Delete/
+Disallow: /Play/
+Disallow: /Statistics/
+
+# Sitemap
+Sitemap: https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/sitemap.xml
+
+# Crawl-delay
+Crawl-delay: 1

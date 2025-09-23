@@ -35,9 +35,12 @@ public class ExceptionHandlingMiddleware
     {
         var traceId = context.TraceIdentifier;
         var path = context.Request.Path.Value ?? string.Empty;
+        var userAgent = context.Request.Headers.UserAgent.ToString();
+        var ipAddress = context.Connection.RemoteIpAddress?.ToString();
 
-        // Log full exception with trace id
-        _logger.LogError(ex, "Unhandled exception at {Path} traceId={TraceId}", path, traceId);
+        // Enhanced logging with more context
+        _logger.LogError(ex, "Unhandled exception at {Path} traceId={TraceId} IP={IpAddress} UserAgent={UserAgent}", 
+            path, traceId, ipAddress, userAgent);
 
         // Map exception to status code
         var (status, title) = ex switch

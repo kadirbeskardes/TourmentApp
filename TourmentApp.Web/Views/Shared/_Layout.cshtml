@@ -2,18 +2,84 @@
 @using System.Globalization
 @using Microsoft.Extensions.Localization
 @using TourmentApp.Web.Resources
+@using Microsoft.AspNetCore.Http.Extensions
 @inject IStringLocalizer<SharedResource> Localizer
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentCulture.Name">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - @Localizer["QuizFun"]</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/TourmentApp.Web.styles.css" asp-append-version="true" />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#8a2be2" />
+    <meta name="description" content="@(ViewData["Description"] ?? "TourmentApp - Interactive quiz and tournament platform for creating engaging competitions and tests")" />
+    <meta name="keywords" content="@(ViewData["Keywords"] ?? "tournament, quiz, competition, test, interactive, game, education")" />
+    <meta name="author" content="TourmentApp" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="@Context.Request.GetDisplayUrl()" />
+    <meta property="og:title" content="@ViewData["Title"] - Testival" />
+    <meta property="og:description" content="@(ViewData["Description"] ?? "Interactive quiz and tournament platform - Festival of Tests!")" />
+    <meta property="og:image" content="@Context.Request.Scheme://@Context.Request.Host/images/og-image.jpg" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="@Context.Request.GetDisplayUrl()" />
+    <meta property="twitter:title" content="@ViewData["Title"] - Testival" />
+    <meta property="twitter:description" content="@(ViewData["Description"] ?? "Interactive quiz and tournament platform - Festival of Tests!")" />
+    <meta property="twitter:image" content="@Context.Request.Scheme://@Context.Request.Host/images/og-image.jpg" />
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="@Context.Request.GetDisplayUrl()" />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="~/favicon-16x16.png" />
+    <link rel="manifest" href="~/site.webmanifest" />
+    
+    <title>@ViewData["Title"] - Testival</title>
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="~/css/site.css" as="style" />
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" as="style" />
+    
+    <!-- Inline Critical CSS for faster loading -->
+    <style>
+        /* Critical CSS - Above the fold styles */
+        html{font-size:14px;position:relative;min-height:100%}
+        @@media (min-width:768px){html{font-size:16px}}
+        body{margin-bottom:60px;background:linear-gradient(135deg,#0d0d1a,#1a1a2e);color:#f0f0f5;min-height:100vh;display:flex;flex-direction:column;font-family:'Poppins',sans-serif}
+        .navbar{background:rgba(26,26,46,.95)!important;backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.1)!important;box-shadow:0 4px 30px rgba(0,0,0,.3);padding:12px 0}
+        .navbar-brand{color:#8a2be2!important;font-weight:700;letter-spacing:1px}
+        .nav-link{color:#f0f0f5!important;font-weight:400;margin:0 10px;transition:color .3s,transform .2s}
+        .nav-link:hover,.nav-link.active{color:#8a2be2!important;transform:translateY(-2px)}
+        .btn{border-radius:25px;padding:10px 25px;font-weight:600;border:2px solid transparent;transition:all .3s ease}
+        .btn-primary{background-color:#8a2be2;color:#fff;border-color:#8a2be2}
+        .btn-primary:hover{background-color:#4a1e9e;border-color:#4a1e9e;color:#fff;box-shadow:0 0 15px rgba(138,43,226,.5)}
+        .hero-section{min-height:80vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+        .hero-title{font-size:3.5rem;font-weight:800;background:linear-gradient(45deg,#8a2be2,#ff3864);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:20px;animation:fadeInDown 1s}
+        @@keyframes fadeInDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+        @@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .loading-indicator{text-align:center;padding:20px;font-size:1.2em;color:#007bff}
+        .error-message{text-align:center;padding:20px;font-size:1.2em;color:#dc3545;border:1px solid #dc3545}
+        .lazy{opacity:0;transition:opacity 0.3s}
+    </style>
+    
+    <!-- Non-critical CSS loaded asynchronously -->
+    <link rel="preload" href="~/lib/bootstrap/dist/css/bootstrap.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"></noscript>
+    
+    <link rel="preload" href="~/css/site.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="~/css/site.css" asp-append-version="true"></noscript>
+    
+    <link rel="stylesheet" href="~/TourmentApp.Web.styles.css" asp-append-version="true" media="print" onload="this.media='all'">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <style>
         :root {
             --primary: #8a2be2;
@@ -294,7 +360,7 @@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    <i class="fas fa-gamepad me-2"></i>@Localizer["QuizFun"]
+                    <i class="fas fa-crown me-2"></i>Testival 🎪
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="@Localizer["ToggleNavigation"]">
@@ -319,7 +385,9 @@
                         </li>
                     </ul>
                     <div class="d-flex align-items-center">
-                        <partial name="_LoginPartial" />
+                        <div data-auth-container>
+                            <partial name="_LoginPartial" />
+                        </div>
                         <form id="selectLanguageForm" asp-controller="Home" asp-action="SetLanguage" method="post" class="ms-3">
                             <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
                             <select name="culture" onchange="this.form.submit()" class="form-select form-select-sm">
@@ -331,6 +399,10 @@
                 </div>
             </div>
         </nav>
+        
+        <!-- Hidden logout form for antiforgery token -->
+        <form id="logoutForm" asp-controller="Account" asp-action="Logout" method="post" style="display: none;">
+        </form>
     </header>
 
     @{ 
@@ -365,18 +437,22 @@
             @if (TempData["SuccessMessage"] != null)
             {
                 <div class="container">
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert" aria-live="polite">
+                        <i class="fas fa-check-circle me-2" aria-hidden="true"></i> 
+                        <span class="visually-hidden">Success:</span>
+                        @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close success message"></button>
                     </div>
                 </div>
             }
             @if (TempData["ErrorMessage"] != null)
             {
                 <div class="container">
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert" aria-live="assertive">
+                        <i class="fas fa-exclamation-circle me-2" aria-hidden="true"></i>
+                        <span class="visually-hidden">Error:</span>
+                        @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close error message"></button>
                     </div>
                 </div>
             }
@@ -385,20 +461,47 @@
     }
 
     <footer class="border-top footer text-muted">
-        <div class="container py-3">
-                        @Localizer["Copyright"] - <a asp-area="" asp-controller="Home" asp-action="About">@Localizer["About"]</a>
+        <div class="container py-3 text-center">
+            <span>© 2025 Testival - Festival of Tests! 🎪</span> | 
+            <a asp-area="" asp-controller="Home" asp-action="About">About Testival</a>
         </div>
     </footer>
+    <!-- Load critical scripts -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script>
-        
+        // Optimize particle animation for better performance
         document.addEventListener('DOMContentLoaded', function() {
+            // Use Intersection Observer for performance
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        initializeParticles();
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            
             const particlesContainer = document.getElementById('particles');
-            const colors = ['#8a2be2', '#4a1e9e', '#ff3864', '#00cc99'];
+            if (particlesContainer) {
+                observer.observe(particlesContainer);
+            }
+            
+            function initializeParticles() {
+                const particlesContainer = document.getElementById('particles');
+                if (!particlesContainer) return;
+                
+                const colors = ['#8a2be2', '#4a1e9e', '#ff3864', '#00cc99'];
+                const particleCount = window.innerWidth < 768 ? 10 : 20; // Reduce particles on mobile
 
-            for (let i = 0; i < 20; i++) {
+                for (let i = 0; i < particleCount; i++) {
                 const particle = document.createElement('div');
                 particle.classList.add('particle');
 
@@ -428,11 +531,14 @@
                     direction: 'alternate',
                     easing: 'ease-in-out'
                 });
+                }
             }
 
-            
+            // Optimized scroll handler with throttling
             const navbar = document.querySelector('.navbar');
-            window.addEventListener('scroll', function() {
+            let ticking = false;
+            
+            function updateNavbar() {
                 if (window.scrollY > 10) {
                     navbar.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.5)';
                     navbar.style.background = 'rgba(13, 13, 26, 0.98) !important';
@@ -440,9 +546,113 @@
                     navbar.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.3)';
                     navbar.style.background = 'rgba(26, 26, 46, 0.95) !important';
                 }
-            });
+                ticking = false;
+            }
+            
+            window.addEventListener('scroll', function() {
+                if (!ticking) {
+                    requestAnimationFrame(updateNavbar);
+                    ticking = true;
+                }
+            }, { passive: true });
+            
+            // Lazy load images
+            if ('IntersectionObserver' in window) {
+                const imageObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            img.src = img.dataset.src;
+                            img.classList.remove('lazy');
+                            observer.unobserve(img);
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('img[data-src]').forEach(img => {
+                    imageObserver.observe(img);
+                });
+            }
         });
     </script>
+    <!-- Schema.org structured data -->
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "WebApplication",
+        "name": "Testival",
+        "description": "Interactive quiz and tournament platform - Festival of Tests! Create engaging competitions and tests.",
+        "url": "@Context.Request.GetDisplayUrl()",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web Browser",
+        "offers": {
+            "@@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "creator": {
+            "@@type": "Organization",
+            "name": "Testival"
+        },
+        "datePublished": "2025-01-01",
+        "inLanguage": ["en", "tr"]
+    }
+    </script>
+    
+    <!-- Dynamic Authentication Status Check -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication status on page load and periodically
+            function updateAuthStatus() {
+                fetch('/Account/AuthStatus')
+                    .then(response => response.json())
+                    .then(data => {
+                        const loginPartialContainer = document.querySelector('[data-auth-container]');
+                        if (loginPartialContainer) {
+                            if (data.isAuthenticated) {
+                                loginPartialContainer.innerHTML = `
+                                    <ul class="navbar-nav">
+                                        <li class="nav-item">
+                                            <a class="nav-link" href="/Manage" title="Manage">
+                                                <i class="fas fa-user me-1"></i> Hello ${data.username}!
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <button type="button" class="nav-link btn btn-link border-0 p-0 ms-2" style="color: inherit;" onclick="document.getElementById('logoutForm').submit();">
+                                                <i class="fas fa-sign-out-alt me-1"></i> Logout
+                                            </button>
+                                        </li>
+                                    </ul>
+                                `;
+                            } else {
+                                loginPartialContainer.innerHTML = `
+                                    <ul class="navbar-nav">
+                                        <li class="nav-item">
+                                            <a class="nav-link" href="/Account/Register">
+                                                <i class="fas fa-user-plus me-1"></i> Register
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" href="/Account/Login">
+                                                <i class="fas fa-sign-in-alt me-1"></i> Login
+                                            </a>
+                                        </li>
+                                    </ul>
+                                `;
+                            }
+                        }
+                    })
+                    .catch(err => console.warn('Auth status check failed:', err));
+            }
+            
+            // Initial check
+            updateAuthStatus();
+            
+            // Check every 30 seconds to catch auth changes
+            setInterval(updateAuthStatus, 30000);
+        });
+    </script>
+    
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

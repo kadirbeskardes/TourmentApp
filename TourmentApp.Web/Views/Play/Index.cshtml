@@ -21,6 +21,16 @@
 
 @section Scripts {
     <script>
-        initializePlayScreen(@Model.Id);
+        // Wait for both jQuery and our custom functions to load
+        function waitForFunctions() {
+            if (typeof $ !== 'undefined' && typeof window.initializePlayScreen === 'function') {
+                $(document).ready(function() {
+                    initializePlayScreen(@Model.Id);
+                });
+            } else {
+                setTimeout(waitForFunctions, 100);
+            }
+        }
+        waitForFunctions();
     </script>
 }

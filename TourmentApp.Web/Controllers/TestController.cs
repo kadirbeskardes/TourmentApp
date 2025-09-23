@@ -46,7 +46,11 @@ namespace TourmentApp.Web.Controllers
             {
                 try
                 {
-                    var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                    if (userIdClaim == null || !int.TryParse(userIdClaim, out var userId))
+                    {
+                        return Unauthorized();
+                    }
 
                     var createTestRequest = new CreateTestRequest
                     {
@@ -55,8 +59,10 @@ namespace TourmentApp.Web.Controllers
                         Options = new List<CreateOptionRequest>()
                     };
 
-                    foreach (var optionViewModel in model.Options)
+                    if (model.Options != null)
                     {
+                        foreach (var optionViewModel in model.Options)
+                        {
                         if (optionViewModel.Image == null || optionViewModel.Image.Length == 0)
                         {
                             ModelState.AddModelError("", _localizer["An image is required for option: {0}", optionViewModel.Text]);
@@ -70,6 +76,7 @@ namespace TourmentApp.Web.Controllers
                                 Text = optionViewModel.Text,
                                 ImageData = memoryStream.ToArray()
                             });
+                        }
                         }
                     }
 
@@ -135,7 +142,12 @@ namespace TourmentApp.Web.Controllers
 
             try
             {
-                var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !int.TryParse(userIdClaim, out var userId))
+                {
+                    return Unauthorized();
+                }
+                
                 await _testService.DeleteTestAsync(test.Id, userId);
                 TempData["SuccessMessage"] = _localizer["Test deleted successfully."];
             }

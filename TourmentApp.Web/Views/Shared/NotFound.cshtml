@@ -1,0 +1,60 @@
+@{
+    ViewData["Title"] = "Page Not Found";
+    ViewData["Description"] = "The page you're looking for doesn't exist. Return to Testival home page.";
+    Context.Response.StatusCode = 404;
+}
+
+<div class="error-page-container text-center">
+    <div class="error-content">
+        <div class="error-icon mb-4">
+            <i class="fas fa-search" style="font-size: 5rem; color: #8a2be2;"></i>
+        </div>
+        <h1 class="error-title display-1 fw-bold text-primary">404</h1>
+        <h2 class="error-subtitle h3 mb-3">Page Not Found</h2>
+        <p class="error-description lead mb-4">
+            The page you're looking for doesn't exist or has been moved. Let's get back to the festival! 🎪
+        </p>
+        <div class="error-actions">
+            <a href="/" class="btn btn-primary btn-lg me-3">
+                <i class="fas fa-home me-2"></i>
+                Back to Testival
+            </a>
+            <a href="/Test" class="btn btn-outline-secondary btn-lg">
+                <i class="fas fa-list me-2"></i>
+                Browse Tests
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-page-container {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.error-content {
+    max-width: 600px;
+    padding: 2rem;
+}
+
+.error-icon i {
+    opacity: 0.7;
+    animation: bounce 2s infinite;
+}
+
+@@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+</style>
