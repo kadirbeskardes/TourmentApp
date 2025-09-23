@@ -65,7 +65,10 @@ export default function CreateTestScreen() {
       const request = {
         name,
         description,
-        options: options.map(opt => ({ text: opt.text, imageData: opt.imageData })),
+        options: options.map(opt => ({ 
+          text: opt.text, 
+          imageData: opt.imageData // Base64 string - backend will handle conversion
+        })),
       };
       await api.post('/TestApi', request);
       router.back(); // Go back to the list screen

@@ -53,7 +53,8 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={[styles.header, { color: colors.text }]}>Welcome, {user?.username || '...'}!</Text>
+        <Text style={[styles.header, { color: colors.primary }]}>🎪 Testival</Text>
+        <Text style={[styles.greeting, { color: colors.text }]}>Welcome back, {user?.username || '...'}!</Text>
         <Text style={[styles.subtitle, { color: colors.text }]}>What would you like to do today?</Text>
 
         <View style={styles.actionsContainer}>
@@ -125,13 +126,22 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   header: {
-    fontSize: 32,
+    fontSize: 36,
     fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  greeting: {
+    fontSize: 20,
+    fontWeight: '600',
+    textAlign: 'center',
+    marginBottom: 8,
   },
   subtitle: {
-    fontSize: 18,
+    fontSize: 16,
     color: 'gray',
-    marginBottom: 24,
+    textAlign: 'center',
+    marginBottom: 32,
   },
   actionsContainer: {
     flexDirection: 'row',

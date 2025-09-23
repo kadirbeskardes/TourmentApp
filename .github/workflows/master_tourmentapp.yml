@@ -68,6 +68,10 @@ jobs:
         env:
           ConnectionStrings__DefaultConnection: ${{ secrets.AZURE_SQL_CONNECTION_STRING }}
 
+      - name: Set Connection String in Azure App Service
+        run: |
+          az webapp config connection-string set --resource-group tourmentapp --name tourmentapp --connection-string-type SQLAzure --settings DefaultConnection="${{ secrets.AZURE_SQL_CONNECTION_STRING }}"
+      
       - name: Deploy to Azure Web App
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v3

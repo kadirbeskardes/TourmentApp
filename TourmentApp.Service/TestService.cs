@@ -38,11 +38,26 @@ namespace TourmentApp.Service
 
             foreach (var optionRequest in request.Options)
             {
+                byte[]? imageData = null;
+                if (!string.IsNullOrEmpty(optionRequest.ImageData))
+                {
+                    try
+                    {
+                        // Convert base64 string to byte array
+                        imageData = Convert.FromBase64String(optionRequest.ImageData);
+                    }
+                    catch (FormatException)
+                    {
+                        // Invalid base64, ignore image
+                        imageData = null;
+                    }
+                }
+
                 var option = new Option
                 {
                     TestId = test.Id,
                     Text = optionRequest.Text,
-                    ImageData = optionRequest.ImageData
+                    ImageData = imageData ?? Array.Empty<byte>()
                 };
                 await _optionRepository.AddAsync(option);
             }

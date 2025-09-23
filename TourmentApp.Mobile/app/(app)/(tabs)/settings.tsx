@@ -8,16 +8,12 @@ import { useColorScheme } from '../../../hooks/use-color-scheme';
 import { Colors } from '../../../constants/theme';
 
 export default function SettingsScreen() {
-  const { signOut } = useAuth();
-  const { colorScheme, setColorScheme } = useColorScheme();
+  const { signOut, user } = useAuth();
+  const colorScheme = useColorScheme() || 'light';
   const theme = (colorScheme === 'dark' ? 'dark' : 'light') as keyof typeof Colors;
   const colors = Colors[theme];
 
   const isDark = colorScheme === 'dark';
-
-  const toggleColorScheme = () => {
-    setColorScheme(isDark ? 'light' : 'dark');
-  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -25,14 +21,9 @@ export default function SettingsScreen() {
       
       <View style={[styles.card, { backgroundColor: colors.card }]}>
         <View style={styles.row}>
-          <FontAwesome name="moon-o" size={20} color={colors.text} />
-          <Text style={[styles.rowText, { color: colors.text }]}>Dark Mode</Text>
-          <Switch
-            value={isDark}
-            onValueChange={toggleColorScheme}
-            trackColor={{ false: '#767577', true: colors.primary }}
-            thumbColor={isDark ? colors.accent : '#f4f3f4'}
-          />
+          <FontAwesome name="user" size={20} color={colors.text} />
+          <Text style={[styles.rowText, { color: colors.text }]}>Welcome, {user?.username}!</Text>
+          <Text style={[styles.rowSubtext, { color: colors.text }]}>🎪</Text>
         </View>
         <TouchableOpacity style={styles.row}>
             <FontAwesome name="user-o" size={20} color={colors.text} />
@@ -70,5 +61,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginLeft: 16,
     flex: 1,
+  },
+  rowSubtext: {
+    fontSize: 20,
+    marginLeft: 8,
   },
 });

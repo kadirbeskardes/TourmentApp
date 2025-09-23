@@ -32,7 +32,8 @@ export default function Register() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Create Account</Text>
+      <Text style={styles.title}>Testival 🎪</Text>
+      <Text style={styles.subtitle}>Join the tournament!</Text>
       <TextInput
         style={styles.input}
         placeholder="Username"
@@ -71,10 +72,17 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   title: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
-    marginBottom: 24,
+    marginBottom: 8,
     textAlign: 'center',
+    color: '#8a2be2',
+  },
+  subtitle: {
+    fontSize: 16,
+    marginBottom: 32,
+    textAlign: 'center',
+    color: '#666',
   },
   input: {
     height: 44,

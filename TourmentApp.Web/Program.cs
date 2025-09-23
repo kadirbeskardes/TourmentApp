@@ -17,7 +17,27 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddDbContext<TourmentAppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    
+    // Azure App Service connection string check
+    if (string.IsNullOrEmpty(connectionString))
+    {
+        connectionString = Environment.GetEnvironmentVariable("CUSTOMCONNSTR_DefaultConnection");
+    }
+    
+    if (string.IsNullOrEmpty(connectionString))
+    {
+        connectionString = Environment.GetEnvironmentVariable("SQLAZURECONNSTR_DefaultConnection");
+    }
+    
+    if (string.IsNullOrEmpty(connectionString))
+    {
+        throw new InvalidOperationException("Connection string 'DefaultConnection' not found in configuration, CUSTOMCONNSTR_DefaultConnection, or SQLAZURECONNSTR_DefaultConnection environment variables.");
+    }
+    
+    options.UseSqlServer(connectionString);
+});
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IUserService, UserService>();
@@ -130,6 +150,47 @@ builder.Services.AddResponseCaching();
 builder.Services.AddApplicationInsightsTelemetry();
 
 var app = builder.Build();
+
+// Apply migrations on startup for Azure deployment
+try
+{
+    var logger = app.Services.GetRequiredService<ILogger<Program>>();
+    
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    
+    // Azure App Service connection string check
+    if (string.IsNullOrEmpty(connectionString))
+    {
+        connectionString = Environment.GetEnvironmentVariable("CUSTOMCONNSTR_DefaultConnection");
+        logger.LogInformation("Using CUSTOMCONNSTR_DefaultConnection environment variable");
+    }
+    
+    if (string.IsNullOrEmpty(connectionString))
+    {
+        connectionString = Environment.GetEnvironmentVariable("SQLAZURECONNSTR_DefaultConnection");
+        logger.LogInformation("Using SQLAZURECONNSTR_DefaultConnection environment variable");
+    }
+    
+    if (string.IsNullOrEmpty(connectionString))
+    {
+        logger.LogError("Connection string not found in any source");
+        throw new InvalidOperationException("Connection string 'DefaultConnection' not found in configuration or environment variables.");
+    }
+    
+    logger.LogInformation("Connection string found, applying migrations...");
+    
+    using (var scope = app.Services.CreateScope())
+    {
+        var context = scope.ServiceProvider.GetRequiredService<TourmentAppDbContext>();
+        context.Database.Migrate(); // Sync version for compatibility
+        logger.LogInformation("Database migrations applied successfully");
+    }
+}
+catch (Exception ex)
+{
+    var logger = app.Services.GetRequiredService<ILogger<Program>>();
+    logger.LogError(ex, "An error occurred while migrating the database: {Message}", ex.Message);
+}
 
 // Configure the HTTP request pipeline.
 app.UseResponseCompression();

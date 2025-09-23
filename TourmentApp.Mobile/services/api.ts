@@ -3,8 +3,10 @@ import * as SecureStore from 'expo-secure-store';
 import { emitUnauthorized } from '../events/authEvents';
 import { normalizeApiError } from '../utils/error';
 
-// Production URL - Azure App Service
-const API_URL = 'https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/api';
+// Development URL - Local backend
+const API_URL = __DEV__ 
+  ? 'http://localhost:5169/api'  // Development - Local backend
+  : 'https://tourmentapp-bpbfcufgc4feejbf.polandcentral-01.azurewebsites.net/api'; // Production
 
 const api = axios.create({
   baseURL: API_URL,
