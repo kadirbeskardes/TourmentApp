@@ -123,11 +123,16 @@ body::before {
 }
 
 
-.form-control, .form-select {
+.form-control, .form-select, textarea {
     background-color: var(--surface-color);
-    color: var(--on-surface-color);
+    color: var(--on-surface-color) !important; /* Ensure text is light */
     border: 1px solid var(--border-color);
     border-radius: 8px;
+}
+
+.form-control::placeholder {
+    color: #8a8a8a; /* Light gray for placeholder text */
+    opacity: 1; /* Override bootstrap's default */
 }
 
 .form-control:focus, .form-select:focus {

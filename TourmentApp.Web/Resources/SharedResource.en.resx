@@ -300,4 +300,100 @@
   <data name="BackToTestDetails" xml:space="preserve">
     <value>Back to Test Details</value>
   </data>
+  <data name="All Tests" xml:space="preserve">
+    <value>All Tests</value>
+  </data>
+  <data name="Explore and manage all available tournaments." xml:space="preserve">
+    <value>Explore and manage all available tournaments.</value>
+  </data>
+  <data name="Statistics" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="Confirm Deletion" xml:space="preserve">
+    <value>Confirm Deletion</value>
+  </data>
+  <data name="Are you sure you want to delete the test:" xml:space="preserve">
+    <value>Are you sure you want to delete the test:</value>
+  </data>
+  <data name="This action cannot be undone." xml:space="preserve">
+    <value>This action cannot be undone.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Enter your username" xml:space="preserve">
+    <value>Enter your username</value>
+  </data>
+  <data name="Enter your password" xml:space="preserve">
+    <value>Enter your password</value>
+  </data>
+  <data name="Choose a username" xml:space="preserve">
+    <value>Choose a username</value>
+  </data>
+  <data name="Create a password" xml:space="preserve">
+    <value>Create a password</value>
+  </data>
+  <data name="Confirm your password" xml:space="preserve">
+    <value>Confirm your password</value>
+  </data>
+  <data name="Already have an account?" xml:space="preserve">
+    <value>Already have an account?</value>
+  </data>
+  <data name="Login here" xml:space="preserve">
+    <value>Login here</value>
+  </data>
+  <data name="Create a New Tourment" xml:space="preserve">
+    <value>Create a New Tourment</value>
+  </data>
+  <data name="Build your own fun tournament with custom options" xml:space="preserve">
+    <value>Build your own fun tournament with custom options</value>
+  </data>
+  <data name="e.g., Best Action Movie" xml:space="preserve">
+    <value>e.g., Best Action Movie</value>
+  </data>
+  <data name="e.g., A tournament to decide the greatest action movie of all time." xml:space="preserve">
+    <value>e.g., A tournament to decide the greatest action movie of all time.</value>
+  </data>
+  <data name="For a valid tournament, you need 2, 4, 8, 16... options." xml:space="preserve">
+    <value>For a valid tournament, you need 2, 4, 8, 16... options.</value>
+  </data>
+  <data name="Copy the link below to share this test with others:" xml:space="preserve">
+    <value>Copy the link below to share this test with others:</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Search Results for &quot;{0}&quot;" xml:space="preserve">
+    <value>Search Results for &quot;{0}&quot;</value>
+  </data>
+  <data name="No tests found matching your search criteria. Please try again with different keywords." xml:space="preserve">
+    <value>No tests found matching your search criteria. Please try again with different keywords.</value>
+  </data>
+  <data name="Option" xml:space="preserve">
+    <value>Option</value>
+  </data>
+  <data name="The number of options must be a power of 2 (e.g., 2, 4, 8, 16...). For a valid tournament, you need to add options in quantities of 2, 4, 8, 16, etc." xml:space="preserve">
+    <value>The number of options must be a power of 2 (e.g., 2, 4, 8, 16...). For a valid tournament, you need to add options in quantities of 2, 4, 8, 16, etc.</value>
+  </data>
+  <data name="An image is required for option: {0}" xml:space="preserve">
+    <value>An image is required for option: {0}</value>
+  </data>
+  <data name="An error occurred while creating the test: {0}" xml:space="preserve">
+    <value>An error occurred while creating the test: {0}</value>
+  </data>
+  <data name="All existing tests have been updated with slugs." xml:space="preserve">
+    <value>All existing tests have been updated with slugs.</value>
+  </data>
+  <data name="Test deleted successfully." xml:space="preserve">
+    <value>Test deleted successfully.</value>
+  </data>
+  <data name="You are not authorized to delete this test." xml:space="preserve">
+    <value>You are not authorized to delete this test.</value>
+  </data>
+  <data name="An error occurred while deleting the test: {0}" xml:space="preserve">
+    <value>An error occurred while deleting the test: {0}</value>
+  </data>
+  <data name="QuizFun" xml:space="preserve">
+    <value>QuizFun</value>
+  </data>
 </root>

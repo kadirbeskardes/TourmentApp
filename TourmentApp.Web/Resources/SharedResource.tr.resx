@@ -276,4 +276,100 @@
   <data name="Copyright" xml:space="preserve">
     <value>&amp;copy; 2025 - QuizFun</value>
   </data>
+  <data name="All Tests" xml:space="preserve">
+    <value>Tüm Testler</value>
+  </data>
+  <data name="Explore and manage all available tournaments." xml:space="preserve">
+    <value>Mevcut tüm turnuvaları keşfedin ve yönetin.</value>
+  </data>
+  <data name="Statistics" xml:space="preserve">
+    <value>İstatistikler</value>
+  </data>
+  <data name="Confirm Deletion" xml:space="preserve">
+    <value>Silmeyi Onayla</value>
+  </data>
+  <data name="Are you sure you want to delete the test:" xml:space="preserve">
+    <value>Testi silmek istediğinizden emin misiniz:</value>
+  </data>
+  <data name="This action cannot be undone." xml:space="preserve">
+    <value>Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Enter your username" xml:space="preserve">
+    <value>Kullanıcı adınızı girin</value>
+  </data>
+  <data name="Enter your password" xml:space="preserve">
+    <value>Şifrenizi girin</value>
+  </data>
+  <data name="Choose a username" xml:space="preserve">
+    <value>Bir kullanıcı adı seçin</value>
+  </data>
+  <data name="Create a password" xml:space="preserve">
+    <value>Bir şifre oluşturun</value>
+  </data>
+  <data name="Confirm your password" xml:space="preserve">
+    <value>Şifrenizi onaylayın</value>
+  </data>
+  <data name="Already have an account?" xml:space="preserve">
+    <value>Zaten bir hesabınız var mı?</value>
+  </data>
+  <data name="Login here" xml:space="preserve">
+    <value>Buradan giriş yapın</value>
+  </data>
+  <data name="Create a New Tourment" xml:space="preserve">
+    <value>Yeni Bir Turnuva Oluştur</value>
+  </data>
+  <data name="Build your own fun tournament with custom options" xml:space="preserve">
+    <value>Kendi eğlenceli turnuvanızı özel seçeneklerle oluşturun</value>
+  </data>
+  <data name="e.g., Best Action Movie" xml:space="preserve">
+    <value>ör., En İyi Aksiyon Filmi</value>
+  </data>
+  <data name="e.g., A tournament to decide the greatest action movie of all time." xml:space="preserve">
+    <value>ör., Tüm zamanların en iyi aksiyon filmini belirlemek için bir turnuva.</value>
+  </data>
+  <data name="For a valid tournament, you need 2, 4, 8, 16... options." xml:space="preserve">
+    <value>Geçerli bir turnuva için 2, 4, 8, 16... seçeneğe ihtiyacınız var.</value>
+  </data>
+  <data name="Copy the link below to share this test with others:" xml:space="preserve">
+    <value>Bu testi başkalarıyla paylaşmak için aşağıdaki bağlantıyı kopyalayın:</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Search Results for &quot;{0}&quot;" xml:space="preserve">
+    <value>"{0}" için Arama Sonuçları</value>
+  </data>
+  <data name="No tests found matching your search criteria. Please try again with different keywords." xml:space="preserve">
+    <value>Arama kriterlerinize uygun test bulunamadı. Lütfen farklı anahtar kelimelerle tekrar deneyin.</value>
+  </data>
+  <data name="Option" xml:space="preserve">
+    <value>Seçenek</value>
+  </data>
+  <data name="The number of options must be a power of 2 (e.g., 2, 4, 8, 16...). For a valid tournament, you need to add options in quantities of 2, 4, 8, 16, etc." xml:space="preserve">
+    <value>Seçenek sayısı 2'nin kuvveti olmalıdır (ör. 2, 4, 8, 16...). Geçerli bir turnuva için 2, 4, 8, 16, vb. sayılarda seçenek eklemeniz gerekir.</value>
+  </data>
+  <data name="An image is required for option: {0}" xml:space="preserve">
+    <value>{0} seçeneği için bir resim gereklidir</value>
+  </data>
+  <data name="An error occurred while creating the test: {0}" xml:space="preserve">
+    <value>Test oluşturulurken bir hata oluştu: {0}</value>
+  </data>
+  <data name="All existing tests have been updated with slugs." xml:space="preserve">
+    <value>Mevcut tüm testler slug'larla güncellendi.</value>
+  </data>
+  <data name="Test deleted successfully." xml:space="preserve">
+    <value>Test başarıyla silindi.</value>
+  </data>
+  <data name="You are not authorized to delete this test." xml:space="preserve">
+    <value>Bu testi silme yetkiniz yok.</value>
+  </data>
+  <data name="An error occurred while deleting the test: {0}" xml:space="preserve">
+    <value>Test silinirken bir hata oluştu: {0}</value>
+  </data>
+  <data name="QuizFun" xml:space="preserve">
+    <value>QuizFun</value>
+  </data>
 </root>

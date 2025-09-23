@@ -8,7 +8,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - QuizFun</title>
+    <title>@ViewData["Title"] - @Localizer["QuizFun"]</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/TourmentApp.Web.styles.css" asp-append-version="true" />
@@ -284,6 +284,7 @@
         }
 
         }</style>
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
 
@@ -293,7 +294,7 @@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    <i class="fas fa-gamepad me-2"></i>QuizFun
+                    <i class="fas fa-gamepad me-2"></i>@Localizer["QuizFun"]
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="@Localizer["ToggleNavigation"]">

@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using TourmentApp.Service;
 using TourmentApp.Core;
-using System.Collections.Generic;
-using System.IO;
+using TourmentApp.Service;
 using TourmentApp.Web.Models;
+using TourmentApp.Web.Resources;
 
 namespace TourmentApp.Web.Controllers
 {
@@ -14,10 +14,12 @@ namespace TourmentApp.Web.Controllers
     public class TestController : Controller
     {
         private readonly ITestService _testService;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public TestController(ITestService testService)
+        public TestController(ITestService testService, IStringLocalizer<SharedResource> localizer)
         {
             _testService = testService;
+            _localizer = localizer;
         }
 
         public async Task<IActionResult> Index()
@@ -37,7 +39,7 @@ namespace TourmentApp.Web.Controllers
         {
             if (model.Options == null || model.Options.Count < 2 || (model.Options.Count & (model.Options.Count - 1)) != 0)
             {
-                ModelState.AddModelError("", "The number of options must be a power of 2 (e.g., 2, 4, 8, 16...). For a valid tournament, you need to add options in quantities of 2, 4, 8, 16, etc.");
+                ModelState.AddModelError("", _localizer["The number of options must be a power of 2 (e.g., 2, 4, 8, 16...). For a valid tournament, you need to add options in quantities of 2, 4, 8, 16, etc."]);
             }
 
             if (ModelState.IsValid)
@@ -57,7 +59,7 @@ namespace TourmentApp.Web.Controllers
                     {
                         if (optionViewModel.Image == null || optionViewModel.Image.Length == 0)
                         {
-                            ModelState.AddModelError("", $"An image is required for option: {optionViewModel.Text}");
+                            ModelState.AddModelError("", _localizer["An image is required for option: {0}", optionViewModel.Text]);
                             return View(model);
                         }
                         using (var memoryStream = new MemoryStream())
@@ -72,12 +74,12 @@ namespace TourmentApp.Web.Controllers
                     }
 
                     var test = await _testService.CreateTestAsync(createTestRequest, userId);
-                    TempData["SuccessMessage"] = "Test created successfully!";
+                    TempData["SuccessMessage"] = _localizer["Test created successfully!"];
                     return RedirectToAction("Details", new { slug = test.Slug });
                 }
                 catch (Exception ex)
                 {
-                    TempData["ErrorMessage"] = "An error occurred while creating the test: " + ex.Message;
+                    TempData["ErrorMessage"] = _localizer["An error occurred while creating the test: {0}", ex.Message];
                     return View(model);
                 }
             }
@@ -89,7 +91,7 @@ namespace TourmentApp.Web.Controllers
         public async Task<IActionResult> Backfill()
         {
             await _testService.BackfillSlugsAsync();
-            TempData["SuccessMessage"] = "All existing tests have been updated with slugs.";
+            TempData["SuccessMessage"] = _localizer["All existing tests have been updated with slugs."];
             return RedirectToAction("Index");
         }
 
@@ -135,16 +137,16 @@ namespace TourmentApp.Web.Controllers
             {
                 var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
                 await _testService.DeleteTestAsync(test.Id, userId);
-                TempData["SuccessMessage"] = "Test deleted successfully.";
+                TempData["SuccessMessage"] = _localizer["Test deleted successfully."];
             }
             catch (UnauthorizedAccessException)
             {
-                TempData["ErrorMessage"] = "You are not authorized to delete this test.";
+                TempData["ErrorMessage"] = _localizer["You are not authorized to delete this test."];
                 return RedirectToAction("Details", new { slug });
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = "An error occurred while deleting the test: " + ex.Message;
+                TempData["ErrorMessage"] = _localizer["An error occurred while deleting the test: {0}", ex.Message];
                 return RedirectToAction("Details", new { slug });
             }
 

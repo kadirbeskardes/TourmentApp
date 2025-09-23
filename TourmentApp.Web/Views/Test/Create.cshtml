@@ -99,7 +99,7 @@
                 optionsContainer.children('.option-card').each(function(newIndex) {
                     const optionEntry = $(this);
                     optionEntry.attr('data-index', newIndex);
-                    optionEntry.find('.option-number').text('Option ' + (newIndex + 1));
+                    optionEntry.find('.option-number').text(`@Localizer["OptionNumberPrefix"]${newIndex + 1}`);
                     optionEntry.find('[name^="Options"]').each(function() {
                         const oldName = $(this).attr('name');
                         const newName = oldName.replace(/\d+/, newIndex);

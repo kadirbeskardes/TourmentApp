@@ -53,7 +53,7 @@ namespace TourmentApp.Service
 
         public async Task<IEnumerable<Test>> GetAllTestsAsync()
         {
-            return await _testRepository.GetAllAsync();
+            return await _context.Tests.Include(t => t.Options).ToListAsync();
         }
 
         public async Task<Test> GetTestByIdAsync(int id)
