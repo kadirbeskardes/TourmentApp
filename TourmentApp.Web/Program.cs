@@ -250,9 +250,19 @@ app.UseCsp(opts => opts
     .FrameAncestors(s => s.None())
     .ImageSources(s => s.Self().CustomSources("data:", "https:"))
     .ScriptSources(s => s.Self()
-        .CustomSources("https://cdnjs.cloudflare.com")
+        .CustomSources(
+            "https://cdnjs.cloudflare.com",
+            "https://js.monitor.azure.com", // Azure Application Insights
+            "*.in.applicationinsights.azure.com" // Application Insights telemetry
+        )
         .UnsafeInline() // Required for inline scripts - consider moving to external files
         .UnsafeEval()) // Required for some frameworks - try to remove if possible
+    .ConnectSources(s => s.Self()
+        .CustomSources(
+            "https://*.in.applicationinsights.azure.com", // Application Insights endpoints
+            "https://dc.applicationinsights.azure.com",
+            "https://dc.applicationinsights.microsoft.com"
+        ))
 );
 
 // Configure localization with detailed options
