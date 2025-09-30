@@ -101,25 +101,54 @@ public class HomeController : Controller
             returnUrl = "/"; // Default to home page
         }
 
+        // Log current culture before change
+        _logger.LogInformation("Current culture: {CurrentCulture}, Requested culture: {RequestedCulture}", 
+            CultureInfo.CurrentCulture.Name, culture);
+
         // Clear culture-related caches when language changes
         ClearLanguageCaches();
 
         // Set the culture cookie with proper configuration
+        var cookieValue = CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture));
         Response.Cookies.Append(
             CookieRequestCultureProvider.DefaultCookieName,
-            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
+            cookieValue,
             new CookieOptions 
             { 
                 Expires = DateTimeOffset.UtcNow.AddYears(1), 
                 HttpOnly = false, 
                 SameSite = SameSiteMode.Lax,
                 Secure = Request.IsHttps,
-                Path = "/"
+                Path = "/",
+                IsEssential = true
             }
         );
 
+        // Also set individual culture cookies as fallback
+        Response.Cookies.Append("culture", culture, new CookieOptions
+        {
+            Expires = DateTimeOffset.UtcNow.AddYears(1),
+            HttpOnly = false,
+            SameSite = SameSiteMode.Lax,
+            Secure = Request.IsHttps,
+            Path = "/",
+            IsEssential = true
+        });
+
         // Log language change for debugging
-        _logger.LogInformation("Language changed to {Culture} for user {User}", culture, User.Identity?.Name ?? "Anonymous");
+        _logger.LogInformation("Language changed to {Culture} for user {User}. Cookie set: {CookieValue}", 
+            culture, User.Identity?.Name ?? "Anonymous", cookieValue);
+
+        // Add cache busting parameter to ensure fresh content
+        if (!returnUrl.Contains("?"))
+        {
+            returnUrl += "?";
+        }
+        else
+        {
+            returnUrl += "&";
+        }
+        returnUrl += $"lang={culture}&t={DateTimeOffset.UtcNow.Ticks}";
 
         return LocalRedirect(returnUrl);
     }

@@ -54,9 +54,16 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Localization configuration
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+
 builder.Services.AddControllersWithViews()
     .AddViewLocalization()
-    .AddDataAnnotationsLocalization();
+    .AddDataAnnotationsLocalization(options =>
+    {
+        options.DataAnnotationLocalizerProvider = (type, factory) =>
+            factory.Create(typeof(TourmentApp.Web.Resources.SharedResource));
+    });
 
 // Validation ProblemDetails customization
 builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
@@ -248,6 +255,7 @@ app.UseCsp(opts => opts
         .UnsafeEval()) // Required for some frameworks - try to remove if possible
 );
 
+// Configure localization with detailed options
 var supportedCultures = new[]
 {
     new CultureInfo("en"),
@@ -258,7 +266,16 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 {
     DefaultRequestCulture = new RequestCulture("en"),
     SupportedCultures = supportedCultures,
-    SupportedUICultures = supportedCultures
+    SupportedUICultures = supportedCultures,
+    RequestCultureProviders = new List<IRequestCultureProvider>
+    {
+        new QueryStringRequestCultureProvider(),
+        new CookieRequestCultureProvider
+        {
+            CookieName = CookieRequestCultureProvider.DefaultCookieName
+        },
+        new AcceptLanguageHeaderRequestCultureProvider()
+    }
 });
 
 // Add health check endpoint

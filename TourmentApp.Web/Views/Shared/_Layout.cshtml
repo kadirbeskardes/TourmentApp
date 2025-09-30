@@ -391,10 +391,35 @@
                         <form id="selectLanguageForm" asp-controller="Home" asp-action="SetLanguagePost" method="post" class="ms-3">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                            @{
+                                var currentCulture = CultureInfo.CurrentCulture.Name;
+                                var isEnglish = currentCulture.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+                                var isTurkish = currentCulture.StartsWith("tr", StringComparison.OrdinalIgnoreCase);
+                            }
                             <select name="culture" id="languageSelect" class="form-select form-select-sm">
-                                <option value="en" selected="@(CultureInfo.CurrentCulture.Name == "en" ? "selected" : null)">@Localizer["English"]</option>
-                                <option value="tr" selected="@(CultureInfo.CurrentCulture.Name == "tr" ? "selected" : null)">@Localizer["Turkish"]</option>
+                                @if (isEnglish)
+                                {
+                                    <option value="en" selected>@Localizer["English"]</option>
+                                }
+                                else
+                                {
+                                    <option value="en">@Localizer["English"]</option>
+                                }
+                                @if (isTurkish)
+                                {
+                                    <option value="tr" selected>@Localizer["Turkish"]</option>
+                                }
+                                else
+                                {
+                                    <option value="tr">@Localizer["Turkish"]</option>
+                                }
                             </select>
+                            <!-- Debug info (remove in production) -->
+                            <script>
+                                console.log('Current culture:', '@currentCulture');
+                                console.log('Is English:', @Json.Serialize(isEnglish));
+                                console.log('Is Turkish:', @Json.Serialize(isTurkish));
+                            </script>
                         </form>
                     </div>
                 </div>
