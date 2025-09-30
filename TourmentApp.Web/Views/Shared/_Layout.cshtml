@@ -388,7 +388,8 @@
                         <div data-auth-container>
                             <partial name="_LoginPartial" />
                         </div>
-                        <form id="selectLanguageForm" asp-controller="Home" asp-action="SetLanguage" method="post" class="ms-3">
+                        <form id="selectLanguageForm" asp-controller="Home" asp-action="SetLanguagePost" method="post" class="ms-3">
+                            @Html.AntiForgeryToken()
                             <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
                             <select name="culture" onchange="this.form.submit()" class="form-select form-select-sm">
                                 <option value="en" selected="@(CultureInfo.CurrentCulture.Name == "en" ? "selected" : null)">@Localizer["English"]</option>

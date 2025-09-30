@@ -78,17 +78,35 @@ public class HomeController : Controller
         return View();
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    // Handle GET requests for language switching (direct URL access)
+    [HttpGet]
     public IActionResult SetLanguage(string culture, string returnUrl)
     {
+        if (string.IsNullOrEmpty(culture))
+        {
+            culture = "en"; // Default to English
+        }
+
+        if (string.IsNullOrEmpty(returnUrl))
+        {
+            returnUrl = "/"; // Default to home page
+        }
+
         Response.Cookies.Append(
             CookieRequestCultureProvider.DefaultCookieName,
             CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
-            new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1) }
+            new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), HttpOnly = false, SameSite = SameSiteMode.Lax }
         );
 
         return LocalRedirect(returnUrl);
+    }
+
+    // Handle POST requests for language switching (form submission)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult SetLanguagePost(string culture, string returnUrl)
+    {
+        return SetLanguage(culture, returnUrl);
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

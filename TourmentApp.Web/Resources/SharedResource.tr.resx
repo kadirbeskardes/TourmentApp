@@ -84,6 +84,9 @@
   <data name="Option Text" xml:space="preserve">
     <value>Seçenek Metni</value>
   </data>
+  <data name="Option text" xml:space="preserve">
+    <value>Seçenek metni</value>
+  </data>
   <data name="Option Image" xml:space="preserve">
     <value>Seçenek Görseli</value>
   </data>
@@ -276,6 +279,30 @@
   <data name="Copyright" xml:space="preserve">
     <value>&amp;copy; 2025 - QuizFun</value>
   </data>
+  <data name="SearchResults" xml:space="preserve">
+    <value>Arama Sonuçları</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>İşlemler</value>
+  </data>
+  <data name="TestStatistics" xml:space="preserve">
+    <value>Test İstatistikleri</value>
+  </data>
+  <data name="StatisticsFor" xml:space="preserve">
+    <value>{0} İçin İstatistikler</value>
+  </data>
+  <data name="TotalPlays" xml:space="preserve">
+    <value>Toplam Oynanma:</value>
+  </data>
+  <data name="OptionSelectionCounts" xml:space="preserve">
+    <value>Seçenek Seçim Sayıları:</value>
+  </data>
+  <data name="Selections" xml:space="preserve">
+    <value>Seçimler</value>
+  </data>
+  <data name="BackToTestDetails" xml:space="preserve">
+    <value>Test Detaylarına Geri Dön</value>
+  </data>
   <data name="All Tests" xml:space="preserve">
     <value>Tüm Testler</value>
   </data>
@@ -371,5 +398,8 @@
   </data>
   <data name="QuizFun" xml:space="preserve">
     <value>QuizFun</value>
+  </data>
+  <data name="Home Page" xml:space="preserve">
+    <value>Ana Sayfa</value>
   </data>
 </root>
