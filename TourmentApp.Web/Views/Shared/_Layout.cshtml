@@ -391,7 +391,7 @@
                         <form id="selectLanguageForm" asp-controller="Home" asp-action="SetLanguagePost" method="post" class="ms-3">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
-                            <select name="culture" onchange="this.form.submit()" class="form-select form-select-sm">
+                            <select name="culture" id="languageSelect" class="form-select form-select-sm">
                                 <option value="en" selected="@(CultureInfo.CurrentCulture.Name == "en" ? "selected" : null)">@Localizer["English"]</option>
                                 <option value="tr" selected="@(CultureInfo.CurrentCulture.Name == "tr" ? "selected" : null)">@Localizer["Turkish"]</option>
                             </select>
@@ -600,12 +600,52 @@
     }
     </script>
     
-    <!-- Dynamic Authentication Status Check -->
+    <!-- Language switching functionality with cache handling -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Check authentication status on page load and periodically
+            // Improved language switching with better UX
+            const languageSelect = document.getElementById('languageSelect');
+            const languageForm = document.getElementById('selectLanguageForm');
+            
+            if (languageSelect && languageForm) {
+                let isSubmitting = false;
+                
+                languageSelect.addEventListener('change', function() {
+                    if (isSubmitting) return;
+                    
+                    isSubmitting = true;
+                    
+                    // Show loading indicator
+                    const originalText = this.options[this.selectedIndex].text;
+                    const loadingOption = new Option('🔄 Loading...', this.value, true, true);
+                    this.disabled = true;
+                    this.options[this.selectedIndex] = loadingOption;
+                    
+                    // Add cache busting parameter to ensure fresh content
+                    const returnUrlInput = languageForm.querySelector('input[name="returnUrl"]');
+                    const currentUrl = returnUrlInput.value;
+                    const separator = currentUrl.includes('?') ? '&' : '?';
+                    returnUrlInput.value = currentUrl + separator + '_t=' + Date.now();
+                    
+                    // Clear any existing client-side cache
+                    if ('caches' in window) {
+                        caches.keys().then(function(names) {
+                            names.forEach(function(name) {
+                                caches.delete(name);
+                            });
+                        });
+                    }
+                    
+                    // Submit form with slight delay to show loading state
+                    setTimeout(() => {
+                        languageForm.submit();
+                    }, 300);
+                });
+            }
+            
+            // Enhanced authentication status check
             function updateAuthStatus() {
-                fetch('/Account/AuthStatus')
+                fetch('/Account/AuthStatus?_=' + Date.now()) // Cache busting
                     .then(response => response.json())
                     .then(data => {
                         const loginPartialContainer = document.querySelector('[data-auth-container]');

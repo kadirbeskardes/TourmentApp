@@ -8,6 +8,7 @@ using TourmentApp.Core;
 using Microsoft.AspNetCore.Localization;
 using System.Security.Claims;
 using Microsoft.Extensions.Caching.Memory;
+using System.Globalization;
 
 namespace TourmentApp.Web.Controllers;
 
@@ -24,13 +25,18 @@ public class HomeController : Controller
         _cache = cache;
     }
 
-    [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "page", "search" }, VaryByHeader = "Cookie")]
+    // Remove problematic ResponseCache that interferes with localization
     public async Task<IActionResult> Index()
     {
-        // Cache recent tests for 5 minutes
-        var recentTests = await _cache.GetOrCreateAsync("recent_tests", async entry =>
+        // Create culture-aware cache keys to prevent cross-language cache pollution
+        var currentCulture = CultureInfo.CurrentCulture.Name;
+        var recentTestsCacheKey = $"recent_tests_{currentCulture}";
+        
+        // Cache recent tests for 5 minutes with culture-specific key
+        var recentTests = await _cache.GetOrCreateAsync(recentTestsCacheKey, async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
+            entry.Priority = CacheItemPriority.Normal;
             return await _testService.GetRecentTestsAsync(5);
         });
 
@@ -41,12 +47,13 @@ public class HomeController : Controller
             var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (int.TryParse(userIdClaim, out var userId))
             {
-                // Don't cache user-specific data too aggressively to ensure auth state updates
-                var cacheKey = $"user_tests_{userId}";
-                userCreatedTests = await _cache.GetOrCreateAsync(cacheKey, async entry =>
+                // Culture-aware cache key for user tests
+                var userTestsCacheKey = $"user_tests_{userId}_{currentCulture}";
+                userCreatedTests = await _cache.GetOrCreateAsync(userTestsCacheKey, async entry =>
                 {
-                    entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1); // Reduced cache time
-                    entry.SlidingExpiration = TimeSpan.FromSeconds(30);
+                    entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2);
+                    entry.SlidingExpiration = TimeSpan.FromMinutes(1);
+                    entry.Priority = CacheItemPriority.Normal;
                     return (await _testService.GetTestsByCreatorIdAsync(userId)).ToList();
                 }) ?? new List<Test>();
             }
@@ -65,6 +72,7 @@ public class HomeController : Controller
         return View(viewModel);
     }
 
+    [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any)]
     public IActionResult Privacy()
     {
         return View();
@@ -80,6 +88,7 @@ public class HomeController : Controller
 
     // Handle GET requests for language switching (direct URL access)
     [HttpGet]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult SetLanguage(string culture, string returnUrl)
     {
         if (string.IsNullOrEmpty(culture))
@@ -92,11 +101,25 @@ public class HomeController : Controller
             returnUrl = "/"; // Default to home page
         }
 
+        // Clear culture-related caches when language changes
+        ClearLanguageCaches();
+
+        // Set the culture cookie with proper configuration
         Response.Cookies.Append(
             CookieRequestCultureProvider.DefaultCookieName,
             CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
-            new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), HttpOnly = false, SameSite = SameSiteMode.Lax }
+            new CookieOptions 
+            { 
+                Expires = DateTimeOffset.UtcNow.AddYears(1), 
+                HttpOnly = false, 
+                SameSite = SameSiteMode.Lax,
+                Secure = Request.IsHttps,
+                Path = "/"
+            }
         );
+
+        // Log language change for debugging
+        _logger.LogInformation("Language changed to {Culture} for user {User}", culture, User.Identity?.Name ?? "Anonymous");
 
         return LocalRedirect(returnUrl);
     }
@@ -104,9 +127,40 @@ public class HomeController : Controller
     // Handle POST requests for language switching (form submission)
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult SetLanguagePost(string culture, string returnUrl)
     {
         return SetLanguage(culture, returnUrl);
+    }
+
+    /// <summary>
+    /// Clear all language-related caches to ensure fresh content after language change
+    /// </summary>
+    private void ClearLanguageCaches()
+    {
+        try
+        {
+            // Clear recent tests cache for both languages
+            _cache.Remove("recent_tests_en");
+            _cache.Remove("recent_tests_tr");
+
+            // Clear user-specific caches if user is authenticated
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (int.TryParse(userIdClaim, out var userId))
+                {
+                    _cache.Remove($"user_tests_{userId}_en");
+                    _cache.Remove($"user_tests_{userId}_tr");
+                }
+            }
+
+            _logger.LogDebug("Language-related caches cleared successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Error clearing language caches");
+        }
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
