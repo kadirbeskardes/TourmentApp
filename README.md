@@ -5,116 +5,115 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com)
 
-**TourmentApp** is a comprehensive full-stack solution designed for creating, managing, and participating in tournament-style voting tests. Whether it's choosing the best photo, deciding on a logo, or just a fun "this vs that" game, TourmentApp handles the logic of rounds, matchups, and statistical analysis across both Web and Mobile platforms.
+**TourmentApp**, turnuva tarzı oylama testleri oluşturmak, yönetmek ve katılmak için tasarlanmış kapsamlı bir full-stack çözümdür. İster en iyi fotoğrafı seçmek, ister bir logo kararı vermek, ister sadece eğlenceli bir "bu mu şu mu" oyunu oynamak olsun; TourmentApp, hem Web hem de Mobil platformlarda tur, eşleşme ve istatistiksel analiz mantığını yönetir.
 
-## 🚀 Features
+## 🚀 Özellikler
 
-### Core Functionality
-*   **Create Tests:** Users can define new tests with a title, description, and a set of options.
-*   **Rich Options:** Options can include text and images (stored as binary data).
-*   **Tournament Logic:** Automatic generation of rounds and matchups (Bracket/Swiss style logic implementation).
-*   **Voting System:** Users vote on matchups (Option A vs Option B) to determine winners.
-*   **Statistics:** View detailed performance metrics for each option.
+### Temel Fonksiyonlar
+*   **Test Oluşturma:** Kullanıcılar başlık, açıklama ve seçenek seti ile yeni testler tanımlayabilir.
+*   **Zengin Seçenekler:** Seçenekler metin ve görseller (binary data olarak saklanır) içerebilir.
+*   **Turnuva Mantığı:** Tur ve eşleşmelerin otomatik oluşturulması (Bracket/Swiss tarzı mantık uygulaması).
+*   **Oylama Sistemi:** Kullanıcılar kazananı belirlemek için eşleşmelerde (Seçenek A vs Seçenek B) oy kullanır.
+*   **İstatistikler:** Her seçenek için detaylı performans metriklerini görüntüleyin.
 
-### Web Application (`TourmentApp.Web`)
-*   **Modern UI:** Built with ASP.NET Core MVC.
-*   **API First:** Exposes a robust RESTful API for external consumers (like the mobile app).
-*   **Authentication:** Secure Identity management with Cookie (Web) and JWT (API) authentication.
-*   **Localization:** Built-in support for English (`en`) and Turkish (`tr`).
-*   **Security:** Implements standard security headers, CORS policies, and CSRF protection.
+### Web Uygulaması (`TourmentApp.Web`)
+*   **Modern Arayüz:** ASP.NET Core MVC ile oluşturulmuştur.
+*   **API First:** Harici tüketiciler (mobil uygulama gibi) için güçlü bir RESTful API sunar.
+*   **Kimlik Doğrulama:** Cookie (Web) ve JWT (API) kimlik doğrulaması ile güvenli Identity yönetimi.
+*   **Çoklu Dil Desteği:** İngilizce (`en`) ve Türkçe (`tr`) için yerleşik destek.
+*   **Güvenlik:** Standart güvenlik başlıkları, CORS politikaları ve CSRF koruması uygular.
 
-### Mobile Application (`TourmentApp.Mobile`)
-*   **Cross-Platform:** Built with React Native and Expo for iOS and Android.
-*   **Smooth UX:** Native look and feel with animations and haptic feedback.
-*   **Offline Ready:** (Planned) Robust error handling and state management.
-*   **Theming:** Dark/Light mode support.
+### Mobil Uygulama (`TourmentApp.Mobile`)
+*   **Cross-Platform:** iOS ve Android için React Native ve Expo ile geliştirilmiştir.
+*   **Akıcı UX:** Animasyonlar ve haptic feedback ile native hissi veren arayüz.
+*   **Tema:** Karanlık/Aydınlık mod desteği.
 
-## 🏗 Architecture
+## 🏗 Mimari
 
-The solution follows a Clean Architecture inspired structure:
+Çözüm, Clean Architecture (Temiz Mimari) prensiplerinden esinlenen bir yapıyı takip eder:
 
-*   **`TourmentApp.Core`**: The heart of the system. Contains domain entities (`User`, `Test`, `Round`, `Option`) and interfaces. Zero dependencies on external frameworks.
-*   **`TourmentApp.Data`**: Implementation of data access using **Entity Framework Core** and **SQL Server**.
-*   **`TourmentApp.Service`**: Business logic layer. Handles the rules for tournament generation, scoring, and user management.
-*   **`TourmentApp.Web`**: The entry point for the backend. Hosts the MVC frontend and the Web API.
-*   **`TourmentApp.Mobile`**: A standalone React Native application located in the root, communicating with the Web API.
+*   **`TourmentApp.Core`**: Sistemin kalbi. Domain varlıklarını (`User`, `Test`, `Round`, `Option`) ve arayüzleri içerir. Harici frameworklere bağımlılığı yoktur.
+*   **`TourmentApp.Data`**: **Entity Framework Core** ve **SQL Server** kullanarak veri erişiminin uygulanması.
+*   **`TourmentApp.Service`**: İş mantığı katmanı. Turnuva oluşturma, puanlama ve kullanıcı yönetimi kurallarını işler.
+*   **`TourmentApp.Web`**: Backend için giriş noktası. MVC frontend'ini ve Web API'yi barındırır.
+*   **`TourmentApp.Mobile`**: Kök dizinde bulunan, Web API ile iletişim kuran bağımsız bir React Native uygulaması.
 
-## 🛠 Tech Stack
+## 🛠 Teknoloji Yığını
 
 *   **Backend:** .NET 9.0, C#, ASP.NET Core
-*   **Database:** SQL Server
+*   **Veritabanı:** SQL Server
 *   **ORM:** Entity Framework Core
-*   **Frontend (Web):** Razor Views, Bootstrap, jQuery (Standard MVC stack)
+*   **Frontend (Web):** Razor Views, Bootstrap, jQuery (Standart MVC yığını)
 *   **Mobile:** React Native, Expo SDK 50+, TypeScript, Expo Router
-*   **Monitoring:** Azure Application Insights
+*   **İzleme:** Azure Application Insights
 
-## 🏁 Getting Started
+## 🏁 Kurulum Rehberi
 
-### Prerequisites
+### Gereksinimler
 *   [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-*   [Node.js](https://nodejs.org/) (LTS version recommended)
-*   [SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (LocalDB or Docker container)
+*   [Node.js](https://nodejs.org/) (LTS sürümü önerilir)
+*   [SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (LocalDB veya Docker konteyneri)
 
-### 1. Backend Setup
+### 1. Backend Kurulumu
 
-1.  **Clone the repository:**
+1.  **Depoyu klonlayın:**
     ```bash
-    git clone https://github.com/yourusername/TourmentApp.git
+    git clone https://github.com/kullaniciadi/TourmentApp.git
     cd TourmentApp
     ```
 
-2.  **Configure Database:**
-    Open `TourmentApp.Web/appsettings.json` and update the `DefaultConnection` string to point to your SQL Server instance.
+2.  **Veritabanını Yapılandırın:**
+    `TourmentApp.Web/appsettings.json` dosyasını açın ve `DefaultConnection` dizesini kendi SQL Server örneğinize işaret edecek şekilde güncelleyin.
     ```json
     "ConnectionStrings": {
-      "DefaultConnection": "Server=(localdb)\mssqllocaldb;Database=TourmentAppDb;Trusted_Connection=True;MultipleActiveResultSets=true"
+      "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=TourmentAppDb;Trusted_Connection=True;MultipleActiveResultSets=true"
     }
     ```
 
-3.  **Apply Migrations:**
-    The application is configured to migrate automatically on startup in some environments, but you can manually apply them:
+3.  **Migration'ları Uygulayın:**
+    Uygulama bazı ortamlarda başlangıçta otomatik olarak migration yapacak şekilde yapılandırılmıştır, ancak manuel olarak da uygulayabilirsiniz:
     ```bash
     dotnet ef database update --project TourmentApp.Data --startup-project TourmentApp.Web
     ```
 
-4.  **Run the Web/API Project:**
+4.  **Web/API Projesini Çalıştırın:**
     ```bash
     cd TourmentApp.Web
     dotnet run
     ```
-    The server will start at `https://localhost:7154` (or similar, check console output).
+    Sunucu `https://localhost:7154` (veya benzeri, konsol çıktısını kontrol edin) adresinde başlayacaktır.
 
-### 2. Mobile Setup
+### 2. Mobil Kurulumu
 
-1.  **Navigate to Mobile Directory:**
+1.  **Mobil Dizinine Gidin:**
     ```bash
     cd TourmentApp.Mobile
     ```
 
-2.  **Install Dependencies:**
+2.  **Bağımlılıkları Yükleyin:**
     ```bash
     npm install
     ```
 
-3.  **Configure API Endpoint:**
-    Ensure the mobile app points to your local backend. Check `services/api.ts` or `.env` files. If running on a physical device, `localhost` won't work; use your machine's local IP address.
+3.  **API Endpoint'ini Yapılandırın:**
+    Mobil uygulamanın yerel backend'inize işaret ettiğinden emin olun. `services/api.ts` veya `.env` dosyalarını kontrol edin. Fiziksel bir cihazda çalıştırıyorsanız, `localhost` çalışmayacaktır; makinenizin yerel IP adresini kullanın.
 
-4.  **Start the App:**
+4.  **Uygulamayı Başlatın:**
     ```bash
     npx expo start
     ```
-    Scan the QR code with the Expo Go app on your phone, or press `a` for Android Emulator / `i` for iOS Simulator.
+    Telefonunuzdaki Expo Go uygulaması ile QR kodunu tarayın veya Android Emülatörü için `a`, iOS Simülatörü için `i` tuşuna basın.
 
-## 🤝 Contributing
+## 🤝 Katkıda Bulunma
 
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+Katkılar, açık kaynak topluluğunu öğrenmek, ilham almak ve yaratmak için harika bir yer yapan şeydir. Yapacağınız her türlü katkı **büyük takdir görecektir**.
 
-1.  Fork the Project
-2.  Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3.  Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4.  Push to the Branch (`git push origin feature/AmazingFeature`)
-5.  Open a Pull Request
+1.  Projeyi Forklayın
+2.  Kendi Özellik Dalınızı Oluşturun (`git checkout -b feature/HarikaOzellik`)
+3.  Değişikliklerinizi Commit Edin (`git commit -m 'Biraz HarikaOzellik ekle'`)
+4.  Dalınıza Push Edin (`git push origin feature/HarikaOzellik`)
+5.  Bir Pull Request Açın
 
-## 📄 License
+## 📄 Lisans
 
-Distributed under the MIT License. See `LICENSE` for more information.
+MIT Lisansı altında dağıtılmaktadır. Daha fazla bilgi için `LICENSE` dosyasına bakın.
