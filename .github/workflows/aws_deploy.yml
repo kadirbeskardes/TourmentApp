@@ -24,24 +24,22 @@ jobs:
         run: dotnet build --configuration Release --no-restore
 
       - name: Publish Application
-        # Proje yolunu kontrol et: TourmentApp.Web/TourmentApp.Web.csproj gibi olabilir
         run: dotnet publish -c Release -o ./publish
 
-      # Veritabanı Migration İşlemi (GitHub Runner üzerinden)
-      # DÜZELTME BURADA YAPILDI: Path sorunu çözüldü.
+      # --- DÜZELTİLEN KISIM BURASI ---
+      # dotnet-ef aracını yüklüyoruz VE yolunu sisteme tanıtıyoruz.
       - name: Install EF Tool
         run: |
           dotnet tool install --global dotnet-ef
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
       - name: Run Database Migrations
-        # Proje ve Startup proje yollarını kendi yapına göre düzenle
+        # Proje yollarının doğruluğundan emin ol
         run: |
           dotnet ef database update --project TourmentApp.Data/TourmentApp.Data.csproj --startup-project TourmentApp.Web/TourmentApp.Web.csproj
         env:
           ConnectionStrings__DefaultConnection: ${{ secrets.AWS_RDS_CONNECTION_STRING }}
 
-      # Dosyaları sunucuya atmadan önce zipliyoruz (Daha hızlı transfer)
       - name: Zip build files
         run: cd ./publish && tar -czf ../deploy.tar.gz .
 
@@ -84,14 +82,16 @@ jobs:
             # Servisi durdur
             sudo systemctl stop tourmentapp.service
             
-            # Eski dosyaları temizle (Resim klasörü varsa dikkat et!)
-            # sudo rm -rf /var/www/tourmentapp/* # Yeni dosyaları aç
+            # Klasör yoksa oluştur (İlk dağıtım için güvenlik önlemi)
+            sudo mkdir -p /var/www/tourmentapp
+            
+            # Dosyaları aç
             sudo tar -xzf /home/ubuntu/deploy.tar.gz -C /var/www/tourmentapp/
             
             # Zip dosyasını sil
             rm /home/ubuntu/deploy.tar.gz
             
-            # İzinleri düzelt (Garanti olsun)
+            # İzinleri düzelt
             sudo chown -R ubuntu:ubuntu /var/www/tourmentapp
             
             # Servisi başlat
