@@ -26,20 +26,6 @@ jobs:
       - name: Publish Application
         run: dotnet publish -c Release -o ./publish
 
-      # --- DÜZELTİLEN KISIM BURASI ---
-      # dotnet-ef aracını yüklüyoruz VE yolunu sisteme tanıtıyoruz.
-      - name: Install EF Tool
-        run: |
-          dotnet tool install --global dotnet-ef
-          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
-
-      - name: Run Database Migrations
-        # Proje yollarının doğruluğundan emin ol
-        run: |
-          dotnet ef database update --project TourmentApp.Data/TourmentApp.Data.csproj --startup-project TourmentApp.Web/TourmentApp.Web.csproj
-        env:
-          ConnectionStrings__DefaultConnection: ${{ secrets.AWS_RDS_CONNECTION_STRING }}
-
       - name: Zip build files
         run: cd ./publish && tar -czf ../deploy.tar.gz .
 
