@@ -1,0 +1,97 @@
+name: Deploy to AWS EC2 - TourmentApp
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.x'
+
+      - name: Restore Dependencies
+        run: dotnet restore
+
+      - name: Build Application
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Publish Application
+        # Proje yolunu kontrol et: TourmentApp.Web/TourmentApp.Web.csproj gibi olabilir
+        run: dotnet publish -c Release -o ./publish
+
+      # Veritabanı Migration İşlemi (GitHub Runner üzerinden)
+      # NOT: Bunun çalışması için RDS Security Group'ta "0.0.0.0/0" izni olmalı 
+      # veya Migration'ı sunucu içinde (SSH adımında) yapmalısın.
+      - name: Install EF Tool
+        run: dotnet tool install --global dotnet-ef
+
+      - name: Run Database Migrations
+        # Proje ve Startup proje yollarını kendi yapına göre düzenle
+        run: |
+          dotnet ef database update --project TourmentApp.Data/TourmentApp.Data.csproj --startup-project TourmentApp.Web/TourmentApp.Web.csproj
+        env:
+          ConnectionStrings__DefaultConnection: ${{ secrets.AWS_RDS_CONNECTION_STRING }}
+
+      # Dosyaları sunucuya atmadan önce zipliyoruz (Daha hızlı transfer)
+      - name: Zip build files
+        run: cd ./publish && tar -czf ../deploy.tar.gz .
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-package
+          path: deploy.tar.gz
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Download Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: deploy-package
+
+      # 1. Dosyayı Sunucuya Kopyala (SCP)
+      - name: Copy files via SCP
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.AWS_HOST }}
+          username: ${{ secrets.AWS_USERNAME }}
+          key: ${{ secrets.AWS_KEY }}
+          port: 22
+          source: "deploy.tar.gz"
+          target: "/home/ubuntu/"
+
+      # 2. Sunucuda Komut Çalıştır (SSH)
+      - name: Execute remote commands via SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.AWS_HOST }}
+          username: ${{ secrets.AWS_USERNAME }}
+          key: ${{ secrets.AWS_KEY }}
+          port: 22
+          script: |
+            # Servisi durdur
+            sudo systemctl stop tourmentapp.service
+            
+            # Eski dosyaları temizle (Resim klasörü varsa dikkat et!)
+            # sudo rm -rf /var/www/tourmentapp/* # Yeni dosyaları aç
+            sudo tar -xzf /home/ubuntu/deploy.tar.gz -C /var/www/tourmentapp/
+            
+            # Zip dosyasını sil
+            rm /home/ubuntu/deploy.tar.gz
+            
+            # İzinleri düzelt (Garanti olsun)
+            sudo chown -R ubuntu:ubuntu /var/www/tourmentapp
+            
+            # Servisi başlat
+            sudo systemctl start tourmentapp.service

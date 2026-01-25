@@ -36,13 +36,15 @@ builder.Services.AddDbContext<TourmentAppDbContext>(options =>
         throw new InvalidOperationException("Connection string 'DefaultConnection' not found in configuration, CUSTOMCONNSTR_DefaultConnection, or SQLAZURECONNSTR_DefaultConnection environment variables.");
     }
     
-    options.UseSqlServer(connectionString);
+    options.UseNpgsql(connectionString);
 });
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITestService, TestService>();
 builder.Services.AddScoped<IPlayService, PlayService>();
+
+builder.Services.AddScoped<TourmentApp.Web.Services.ImageService>();
 
 builder.Services.AddCors(options =>
 {

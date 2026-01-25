@@ -12,10 +12,10 @@
         <div class="options-grid">
             <div class="option-card" data-option-id="@Model.Option1Id">
                 <div class="option-content">
-                    @if (Model.Option1.ImageData != null && Model.Option1.ImageData.Length > 0)
+                    @if (!string.IsNullOrEmpty(Model.Option1.ImageUrl))
                     {
                         <div class="option-image-container">
-                            <img src="data:image;base64,@Convert.ToBase64String(Model.Option1.ImageData)" class="option-image" alt="@Model.Option1.Text" />
+                            <img src="@Model.Option1.ImageUrl" class="option-image" alt="@Model.Option1.Text" />
                             <div class="image-overlay"></div>
                         </div>
                     }
@@ -31,10 +31,10 @@
 
             <div class="option-card" data-option-id="@Model.Option2Id">
                 <div class="option-content">
-                    @if (Model.Option2.ImageData != null && Model.Option2.ImageData.Length > 0)
+                    @if (!string.IsNullOrEmpty(Model.Option2.ImageUrl))
                     {
                         <div class="option-image-container">
-                            <img src="data:image;base64,@Convert.ToBase64String(Model.Option2.ImageData)" class="option-image" alt="@Model.Option2.Text" />
+                            <img src="@Model.Option2.ImageUrl" class="option-image" alt="@Model.Option2.Text" />
                             <div class="image-overlay"></div>
                         </div>
                     }

@@ -25,9 +25,9 @@
                 {
                     <div class="option-card">
                         <div class="option-image-container">
-                            @if (option.ImageData != null && option.ImageData.Length > 0)
+                            @if (!string.IsNullOrEmpty(option.ImageUrl))
                             {
-                                <img src="data:image;base64,@Convert.ToBase64String(option.ImageData)" class="option-image" alt="@option.Text" />
+                                <img src="@option.ImageUrl" class="option-image" alt="@option.Text" />
                                 <div class="image-overlay"></div>
                             }
                             else

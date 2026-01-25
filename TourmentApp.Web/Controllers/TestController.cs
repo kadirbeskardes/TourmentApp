@@ -15,11 +15,13 @@ namespace TourmentApp.Web.Controllers
     {
         private readonly ITestService _testService;
         private readonly IStringLocalizer<SharedResource> _localizer;
+        private readonly TourmentApp.Web.Services.ImageService _imageService;
 
-        public TestController(ITestService testService, IStringLocalizer<SharedResource> localizer)
+        public TestController(ITestService testService, IStringLocalizer<SharedResource> localizer, TourmentApp.Web.Services.ImageService imageService)
         {
             _testService = testService;
             _localizer = localizer;
+            _imageService = imageService;
         }
 
         public async Task<IActionResult> Index()
@@ -63,22 +65,19 @@ namespace TourmentApp.Web.Controllers
                     {
                         foreach (var optionViewModel in model.Options)
                         {
-                        if (optionViewModel.Image == null || optionViewModel.Image.Length == 0)
-                        {
-                            ModelState.AddModelError("", _localizer["An image is required for option: {0}", optionViewModel.Text]);
-                            return View(model);
-                        }
-                        using (var memoryStream = new MemoryStream())
-                        {
-                            await optionViewModel.Image.CopyToAsync(memoryStream);
-                            var imageBytes = memoryStream.ToArray();
-                            var base64String = Convert.ToBase64String(imageBytes);
+                            if (optionViewModel.Image == null || optionViewModel.Image.Length == 0)
+                            {
+                                ModelState.AddModelError("", _localizer["An image is required for option: {0}", optionViewModel.Text]);
+                                return View(model);
+                            }
+
+                            var imageUrl = await _imageService.UploadImageAsync(optionViewModel.Image);
+                            
                             createTestRequest.Options.Add(new CreateOptionRequest
                             {
                                 Text = optionViewModel.Text,
-                                ImageData = base64String
+                                ImageUrl = imageUrl
                             });
-                        }
                         }
                     }
 

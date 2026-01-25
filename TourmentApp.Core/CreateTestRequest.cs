@@ -13,6 +13,6 @@ namespace TourmentApp.Core
     public class CreateOptionRequest
     {
         public string Text { get; set; } = string.Empty;
-        public string? ImageData { get; set; } // Base64 string from mobile
+        public string? ImageUrl { get; set; } // URL from S3
     }
 }
