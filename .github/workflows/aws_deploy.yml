@@ -28,10 +28,11 @@ jobs:
         run: dotnet publish -c Release -o ./publish
 
       # Veritabanı Migration İşlemi (GitHub Runner üzerinden)
-      # NOT: Bunun çalışması için RDS Security Group'ta "0.0.0.0/0" izni olmalı 
-      # veya Migration'ı sunucu içinde (SSH adımında) yapmalısın.
+      # DÜZELTME BURADA YAPILDI: Path sorunu çözüldü.
       - name: Install EF Tool
-        run: dotnet tool install --global dotnet-ef
+        run: |
+          dotnet tool install --global dotnet-ef
+          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
       - name: Run Database Migrations
         # Proje ve Startup proje yollarını kendi yapına göre düzenle
