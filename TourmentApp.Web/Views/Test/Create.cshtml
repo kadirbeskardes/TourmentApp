@@ -8,57 +8,70 @@
     ViewData["Title"] = Localizer["Create Test"];
 }
 
-<div class="create-test-container">
-    <div class="create-test-card">
-        <div class="card-header">
-            <h2>@Localizer["Create a New Tourment"]</h2>
-            <p>@Localizer["Build your own fun tournament with custom options"]</p>
-        </div>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-lg bg-card">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-5">
+                        <h2 class="display-5 fw-bold text-primary mb-2">@Localizer["Create a New Tourment"]</h2>
+                        <p class="text-muted">@Localizer["Build your own fun tournament with custom options"]</p>
+                    </div>
 
-        <form asp-action="Create" method="post" enctype="multipart/form-data" id="create-test-form">
-            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+                    <form asp-action="Create" method="post" enctype="multipart/form-data" id="create-test-form">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4"></div>
 
-            <div class="form-group">
-                <label asp-for="Name" class="form-label">
-                    <i class="fas fa-heading me-2"></i> @Localizer["Test Name"]
-                </label>
-                <input asp-for="Name" class="form-control" placeholder='@Localizer["e.g., Best Action Movie"]' />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
+                        <div class="mb-4">
+                            <label asp-for="Name" class="form-label fw-bold">
+                                <i class="fas fa-heading me-2 text-primary"></i> @Localizer["Test Name"]
+                            </label>
+                            <input asp-for="Name" class="form-control form-control-lg" placeholder='@Localizer["e.g., Best Action Movie"]' />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
 
-            <div class="form-group">
-                <label asp-for="Description" class="form-label">
-                    <i class="fas fa-align-left me-2"></i> @Localizer["Description"]
-                </label>
-                <textarea asp-for="Description" class="form-control" rows="3" placeholder='@Localizer["e.g., A tournament to decide the greatest action movie of all time."]'></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
+                        <div class="mb-5">
+                            <label asp-for="Description" class="form-label fw-bold">
+                                <i class="fas fa-align-left me-2 text-primary"></i> @Localizer["Description"]
+                            </label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder='@Localizer["e.g., A tournament to decide the greatest action movie of all time."]'></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
 
-            <div class="options-section">
-                <h3>
-                    <i class="fas fa-list-ol me-2"></i> @Localizer["Options"]
-                </h3>
-                <div id="options-validation-message" class="validation-warning">
-                    <i class="fas fa-exclamation-triangle me-2"></i>
-                    @Localizer["For a valid tournament, you need 2, 4, 8, 16... options."]
+                        <div class="card bg-dark border-secondary border-opacity-25 mb-5">
+                            <div class="card-header bg-transparent border-secondary border-opacity-25 py-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h3 class="h5 mb-0 fw-bold">
+                                        <i class="fas fa-list-ol me-2 text-primary"></i> @Localizer["Options"]
+                                    </h3>
+                                    <span class="badge bg-secondary" id="option-counter">0 Options</span>
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <div id="options-validation-message" class="alert alert-warning d-none mb-4">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    @Localizer["For a valid tournament, you need 2, 4, 8, 16... options."]
+                                </div>
+
+                                <div id="options-container" class="row g-4 mb-4"></div>
+
+                                <button type="button" id="add-option" class="btn btn-outline-primary w-100 py-3 border-dashed">
+                                    <i class="fas fa-plus-circle me-2"></i>@Localizer["Add Option"]
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3 justify-content-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                                @Localizer["Cancel"]
+                            </a>
+                            <button type="submit" id="submit-button" class="btn btn-primary px-5 fw-bold text-dark">
+                                <i class="fas fa-rocket me-2"></i>@Localizer["Create Test"]
+                            </button>
+                        </div>
+                    </form>
                 </div>
-
-                <div id="options-container" class="options-grid"></div>
-
-                <button type="button" id="add-option" class="add-option-btn">
-                    <i class="fas fa-plus-circle me-2"></i>@Localizer["Add Option"]
-                </button>
             </div>
-
-            <div class="form-actions">
-                <a asp-action="Index" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left me-2"></i>@Localizer["Back to List"]
-                </a>
-                <button type="submit" id="submit-button" class="btn btn-primary">
-                    <i class="fas fa-rocket me-2"></i>@Localizer["Create Test"]
-                </button>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
@@ -71,68 +84,74 @@
 
             function createOptionElement(index) {
                 return `
-                    <div class="option-card" data-index="${index}">
-                        <div class="option-header">
-                            <span class="option-number">@Localizer["OptionNumberPrefix"]${index + 1}</span>
-                            <button type="button" class="remove-option-btn" aria-label="@Localizer["RemoveOption"]">
+                    <div class="col-md-6 option-item" data-index="${index}">
+                        <div class="card bg-darker border-secondary border-opacity-25 h-100 position-relative">
+                            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2 rounded-circle remove-option-btn" style="width: 32px; height: 32px; z-index: 10;" aria-label="@Localizer["RemoveOption"]">
                                 <i class="fas fa-times"></i>
                             </button>
-                        </div>
-                        <div class="option-content">
-                            <div class="image-upload-container">
-                                <div class="image-preview-container">
-                                    <img src="data:image/svg+xml,%3csvg width='150' height='150' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150' preserveAspectRatio='xMidYMid meet'%3e%3crect width='100%25' height='100%25' fill='%23333'/%3e%3ctext x='50%25' y='50%25' fill='%23666' dy='.3em' text-anchor='middle' font-family='sans-serif' font-size='14'%3e@Localizer["UploadImagePlaceholder"]%3c/text%3e%3c/svg%3e" class="image-preview" />
-                                    <div class="image-overlay" aria-label="@Localizer["UploadImage"]">
-                                        <i class="fas fa-camera"></i>
+                            
+                            <div class="card-body p-3">
+                                <div class="d-flex gap-3">
+                                    <div class="image-upload-wrapper" style="width: 100px; height: 100px; flex-shrink: 0;">
+                                        <label class="d-block w-100 h-100 position-relative cursor-pointer rounded overflow-hidden border border-secondary border-opacity-50 hover-border-primary transition-all">
+                                            <img src="" class="image-preview w-100 h-100 object-fit-cover d-none" />
+                                            <div class="upload-placeholder w-100 h-100 d-flex flex-column align-items-center justify-content-center bg-black bg-opacity-25 text-muted">
+                                                <i class="fas fa-camera mb-1"></i>
+                                                <small class="fs-xs">Image</small>
+                                            </div>
+                                            <input type="file" name="Options[${index}].Image" class="d-none image-upload-input" accept="image/*" />
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="flex-grow-1 d-flex flex-column justify-content-center">
+                                        <span class="badge bg-primary bg-opacity-10 text-primary align-self-start mb-2">@Localizer["OptionNumberPrefix"]${index + 1}</span>
+                                        <input type="text" name="Options[${index}].Text" class="form-control form-control-sm" placeholder="@Localizer["Option text"]" required />
                                     </div>
                                 </div>
-                                <input type="file" name="Options[${index}].Image" class="image-upload-input" accept="image/*" required />
-                            </div>
-                            <div class="option-text-container">
-                                <input type="text" name="Options[${index}].Text" class="option-text-input" placeholder="@Localizer["Option text"]" required />
                             </div>
                         </div>
                     </div>`;
             }
 
             function reindexOptions() {
-                optionsContainer.children('.option-card').each(function(newIndex) {
+                optionsContainer.children('.option-item').each(function(newIndex) {
                     const optionEntry = $(this);
                     optionEntry.attr('data-index', newIndex);
-                    optionEntry.find('.option-number').text(`@Localizer["OptionNumberPrefix"]${newIndex + 1}`);
+                    optionEntry.find('.badge').text(`@Localizer["OptionNumberPrefix"]${newIndex + 1}`);
                     optionEntry.find('[name^="Options"]').each(function() {
                         const oldName = $(this).attr('name');
-                        const newName = oldName.replace(/\d+/, newIndex);
+                        const newName = oldName.replace(/Options\[\d+\]/, `Options[${newIndex}]`);
                         $(this).attr('name', newName);
                     });
                 });
-                optionIndex = optionsContainer.children('.option-card').length;
+                optionIndex = optionsContainer.children('.option-item').length;
                 validateOptionCount();
             }
 
             function validateOptionCount() {
-                const count = optionsContainer.children('.option-card').length;
+                const count = optionsContainer.children('.option-item').length;
+                $('#option-counter').text(`${count} Options`);
+                
                 const validationMessage = $('#options-validation-message');
                 const submitButton = $('#submit-button');
 
-                if (count > 0 && (count < 2 || (count & (count - 1)) !== 0)) {
-                    validationMessage.addClass('show');
+                // Check for power of 2
+                const isPowerOfTwo = count > 1 && (count & (count - 1)) === 0;
+
+                if (count > 0 && !isPowerOfTwo) {
+                    validationMessage.removeClass('d-none');
                     submitButton.prop('disabled', true);
-                    submitButton.addClass('disabled');
                 } else {
-                    validationMessage.removeClass('show');
+                    validationMessage.addClass('d-none');
                     submitButton.prop('disabled', false);
-                    submitButton.removeClass('disabled');
                 }
             }
 
             function addOption() {
                 const newOptionHtml = createOptionElement(optionIndex);
-                optionsContainer.append(newOptionHtml);
-
-                // Add animation
-                const newCard = optionsContainer.children().last();
-                newCard.hide().fadeIn(500);
+                const $newEl = $(newOptionHtml).hide();
+                optionsContainer.append($newEl);
+                $newEl.fadeIn(300);
 
                 optionIndex++;
                 validateOptionCount();
@@ -141,26 +160,24 @@
             $('#add-option').click(addOption);
 
             optionsContainer.on('click', '.remove-option-btn', function () {
-                const card = $(this).closest('.option-card');
-                card.addClass('removing');
-
-                setTimeout(() => {
-                    card.remove();
+                const item = $(this).closest('.option-item');
+                item.fadeOut(300, function() {
+                    $(this).remove();
                     reindexOptions();
-                }, 300);
+                });
             });
 
             optionsContainer.on('change', '.image-upload-input', function () {
                 const input = this;
-                const card = $(this).closest('.option-card');
-                const preview = card.find('.image-preview');
-                const overlay = card.find('.image-overlay');
+                const wrapper = $(this).closest('.image-upload-wrapper');
+                const preview = wrapper.find('.image-preview');
+                const placeholder = wrapper.find('.upload-placeholder');
 
                 if (input.files && input.files[0]) {
                     const reader = new FileReader();
                     reader.onload = function (e) {
-                        preview.attr('src', e.target.result);
-                        overlay.fadeOut(200);
+                        preview.attr('src', e.target.result).removeClass('d-none');
+                        placeholder.addClass('d-none');
                     }
                     reader.readAsDataURL(input.files[0]);
                 }
@@ -174,436 +191,26 @@
 }
 
 <style>
-    :root {
-        --primary: #8a2be2;
-        --secondary: #4a1e9e;
-        --accent: #ff3864;
-        --dark: #1a1a2e;
-        --darker: #0d0d1a;
-        --light: #f0f0f5;
-        --success: #00cc99;
-        --card-bg: rgba(26, 26, 46, 0.7);
-        --input-bg: rgba(255, 255, 255, 0.08);
+    .bg-card {
+        background-color: var(--bg-card);
     }
-
-    /* Main Container */
-    .create-test-container {
-        min-height: 100vh;
-        padding: 40px 20px;
-        background: linear-gradient(135deg, var(--darker), var(--dark));
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
+    .bg-darker {
+        background-color: rgba(0,0,0,0.2);
     }
-
-    .create-test-card {
-        background: var(--card-bg);
-        backdrop-filter: blur(10px);
-        border-radius: 20px;
-        padding: 40px;
-        width: 100%;
-        max-width: 900px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        animation: fadeIn 0.8s ease-out;
+    .border-dashed {
+        border-style: dashed !important;
     }
-
-    .card-header {
-        text-align: center;
-        margin-bottom: 40px;
+    .hover-border-primary:hover {
+        border-color: var(--primary) !important;
+        opacity: 1 !important;
     }
-
-        .card-header h2 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            background: linear-gradient(45deg, var(--primary), var(--accent));
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            margin-bottom: 10px;
-        }
-
-        .card-header p {
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 1.1rem;
-        }
-
-    /* Form Elements */
-    .form-group {
-        margin-bottom: 30px;
-    }
-
-    .form-label {
-        display: block;
-        margin-bottom: 10px;
-        color: var(--light);
-        font-weight: 600;
-        font-size: 1.1rem;
-    }
-
-    .form-control {
-        width: 100%;
-        padding: 15px 20px;
-        background: var(--input-bg);
-        border: 2px solid rgba(255, 255, 255, 0.1);
-        border-radius: 12px;
-        color: var(--light) !important;
-        font-size: 16px;
-        transition: all 0.3s;
-    }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 15px rgba(138, 43, 226, 0.3);
-            background: rgba(255, 255, 255, 0.12);
-            color: var(--light) !important;
-        }
-
-    .form-control::placeholder {
-        color: rgba(240, 240, 245, 0.6) !important;
-        opacity: 1;
-    }
-
-    textarea.form-control {
-        min-height: 120px;
-        resize: vertical;
-        color: var(--light) !important;
-    }
-
-    /* Options Section */
-    .options-section {
-        margin: 50px 0;
-        padding: 30px;
-        background: rgba(13, 13, 26, 0.5);
-        border-radius: 15px;
-        border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-        .options-section h3 {
-            color: var(--light);
-            font-size: 1.8rem;
-            margin-bottom: 25px;
-            text-align: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-    .validation-warning {
-        background: rgba(255, 193, 7, 0.1);
-        color: #ffc107;
-        padding: 15px;
-        border-radius: 10px;
-        margin-bottom: 25px;
-        text-align: center;
-        border-left: 4px solid #ffc107;
-        display: none;
-    }
-
-        .validation-warning.show {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: shake 0.5s;
-        }
-
-    .validation-summary {
-        background: rgba(220, 53, 69, 0.1);
-        color: #dc3545;
-        padding: 15px;
-        border-radius: 10px;
-        margin-bottom: 25px;
-        border-left: 4px solid #dc3545;
-    }
-
-    /* Options Grid */
-    .options-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 25px;
-        margin-bottom: 30px;
-    }
-
-    /* Option Card */
-    .option-card {
-        background: rgba(26, 26, 46, 0.8);
-        border-radius: 15px;
-        padding: 20px;
-        border: 2px solid rgba(255, 255, 255, 0.1);
-        transition: all 0.3s;
-        position: relative;
-        animation: slideIn 0.5s forwards;
-    }
-
-        .option-card.removing {
-            animation: slideOut 0.3s forwards;
-        }
-
-    .option-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 15px;
-    }
-
-    .option-number {
-        color: var(--primary);
-        font-weight: 600;
-        font-size: 1.1rem;
-    }
-
-    .remove-option-btn {
-        background: rgba(220, 53, 69, 0.2);
-        border: none;
-        color: #dc3545;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.3s;
-    }
-
-        .remove-option-btn:hover {
-            background: rgba(220, 53, 69, 0.3);
-            transform: scale(1.1);
-        }
-
-    .option-content {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    .image-upload-container {
-        position: relative;
+    .cursor-pointer {
         cursor: pointer;
     }
-
-    .image-preview-container {
-        position: relative;
-        width: 100%;
-        height: 150px;
-        border-radius: 10px;
-        overflow: hidden;
-        background: rgba(0, 0, 0, 0.2);
-        border: 2px dashed rgba(255, 255, 255, 0.2);
-        transition: all 0.3s;
+    .fs-xs {
+        font-size: 0.75rem;
     }
-
-    .image-upload-container:hover .image-preview-container {
-        border-color: var(--primary);
-    }
-
-    .image-preview {
-        width: 100%;
-        height: 100%;
+    .object-fit-cover {
         object-fit: cover;
     }
-
-    .image-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--light);
-        font-size: 1.5rem;
-        transition: all 0.3s;
-    }
-
-    .image-upload-input {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0;
-        cursor: pointer; /* Indicate it's clickable */
-        z-index: 10; /* Ensure it's above other elements */
-    }
-
-    .option-text-input {
-        width: 100%;
-        padding: 12px 15px;
-        background: var(--input-bg);
-        border: 2px solid rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        color: var(--light);
-        font-size: 14px;
-        transition: all 0.3s;
-    }
-
-        .option-text-input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 10px rgba(138, 43, 226, 0.3);
-        }
-
-    /* Buttons */
-    .add-option-btn {
-        width: 100%;
-        padding: 15px;
-        background: transparent;
-        border: 2px dashed var(--primary);
-        border-radius: 12px;
-        color: var(--primary);
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-        .add-option-btn:hover {
-            background: rgba(138, 43, 226, 0.1);
-            border-style: solid;
-            transform: translateY(-2px);
-        }
-
-    .form-actions {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 40px;
-    }
-
-    .btn {
-        padding: 12px 25px;
-        border-radius: 50px;
-        font-weight: 600;
-        transition: all 0.3s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .btn-secondary {
-        background: transparent;
-        border: 2px solid rgba(255, 255, 255, 0.2);
-        color: var(--light);
-    }
-
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.1);
-            transform: translateY(-2px);
-        }
-
-    .btn-primary {
-        background: linear-gradient(45deg, var(--primary), var(--secondary));
-        border: none;
-        color: white;
-    }
-
-        .btn-primary:hover:not(.disabled) {
-            background: linear-gradient(45deg, var(--secondary), var(--primary));
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
-        }
-
-        .btn-primary.disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-    /* Animations */
-    @@keyframes fadeIn {
-        from
-
-    {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    }
-
-    @@keyframes slideIn {
-        from
-
-    {
-        opacity: 0;
-        transform: translateX(-30px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-    }
-
-    @@keyframes slideOut {
-        from
-
-    {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-    to {
-        opacity: 0;
-        transform: translateX(30px);
-    }
-
-    }
-
-    @@keyframes shake {
-        0%, 100%
-
-    {
-        transform: translateX(0);
-    }
-
-    10%, 30%, 50%, 70%, 90% {
-        transform: translateX(-5px);
-    }
-
-    20%, 40%, 60%, 80% {
-        transform: translateX(5px);
-    }
-
-    }
-
-    /* Responsive Design */
-    @@media (max-width: 768px) {
-        .create-test-container
-
-    {
-        padding: 20px 15px;
-    }
-
-    .create-test-card {
-        padding: 30px 20px;
-    }
-
-    .card-header h2 {
-        font-size: 2rem;
-    }
-
-    .options-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .form-actions {
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    .btn {
-        width: 100%;
-    }
-
-    }</style>
+</style>

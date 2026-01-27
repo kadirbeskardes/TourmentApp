@@ -6,30 +6,40 @@
     ViewData["Title"] = Localizer["Manage Profile"];
 }
 
-<h2 class="mt-4">@Localizer["Manage Profile"]</h2>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <h2 class="mb-4 text-center text-primary fw-bold">@Localizer["Manage Profile"]</h2>
 
-<div class="card mt-3">
-    <div class="card-header">
-        @Localizer["User Information"]
+            <div class="card bg-dark border-secondary border-opacity-25 shadow-lg">
+                <div class="card-header bg-black bg-opacity-25 border-secondary border-opacity-25 py-3">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-id-card me-2 text-primary"></i> @Localizer["User Information"]</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="rounded-circle bg-secondary bg-opacity-25 d-inline-flex p-4 mb-3">
+                            <i class="fas fa-user fa-4x text-muted"></i>
+                        </div>
+                        <h3 class="h4">@Model.Username</h3>
+                    </div>
+                    
+                    <hr class="border-secondary border-opacity-25 my-4">
+                    
+                    <div class="row mb-3">
+                        <div class="col-4 text-muted">@Localizer["Username"]</div>
+                        <div class="col-8 fw-medium text-end">@Model.Username</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-4 text-muted">@Localizer["User ID"]</div>
+                        <div class="col-8 fw-medium text-end font-monospace small text-muted">@Model.Id</div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-secondary border-opacity-25 p-3 text-center">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-arrow-left me-2"></i> @Localizer["Back to Home"]
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="card-body">
-        <dl class="row">
-            <dt class="col-sm-3">
-                @Localizer["Username"]
-            </dt>
-            <dd class="col-sm-9">
-                @Model.Username
-            </dd>
-            <dt class="col-sm-3">
-                @Localizer["User ID"]
-            </dt>
-            <dd class="col-sm-9">
-                @Model.Id
-            </dd>
-        </dl>
-    </div>
-</div>
-
-<div class="mt-4">
-    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">@Localizer["Back to Home"]</a>
 </div>

@@ -6,37 +6,41 @@
 
 @{
     ViewData["Title"] = Localizer["Home Page"];
-    ViewData["Description"] = "Testival - Festival of Tests! Create engaging quizzes and tournaments. Interactive platform for educational competitions, fun games, and decision-making tournaments.";
-    ViewData["Keywords"] = "testival, quiz, tournament, competition, interactive, education, game, test, fun, decision making, bracket, festival";
+    ViewData["Description"] = "Testival - Festival of Tests! Create engaging quizzes and tournaments.";
+    ViewData["Keywords"] = "testival, quiz, tournament, competition, interactive, education, game, test";
 }
-
 
 <section class="hero-section text-center py-5">
     <div class="container">
         <div class="hero-content">
-            <h1 class="hero-title">🎪 Welcome to Testival! 🎪</h1>
-            <p class="hero-subtitle">Festival of Tests & Quizzes - Where Learning Meets Fun!</p>
+            <h1 class="hero-title display-3 fw-bold mb-3">
+                <span class="text-primary">Testival</span> 🎪
+            </h1>
+            <p class="lead text-muted mb-5">
+                @Localizer["Festival of Tests & Quizzes - Where Learning Meets Fun!"]
+            </p>
 
-            
-            <div class="row justify-content-center my-5">
+            <div class="row justify-content-center mb-5">
                 <div class="col-md-8 col-lg-6">
-                    <form asp-controller="Test" asp-action="Search" method="get" class="search-form">
-                        <div class="input-group">
-                            <input type="text" name="query" class="form-control search-input" placeholder="@Localizer["SearchPlaceholder"]" aria-label="@Localizer["SearchForTests"]">
-                            <button class="btn search-btn" type="submit">
-                                <i class="fas fa-search"></i> @Localizer["Search"]
+                    <form asp-controller="Test" asp-action="Search" method="get" class="search-form position-relative">
+                        <div class="input-group input-group-lg">
+                            <input type="text" name="query" class="form-control border-end-0 rounded-start-pill ps-4" 
+                                   placeholder="@Localizer["SearchPlaceholder"]" 
+                                   aria-label="@Localizer["SearchForTests"]"
+                                   style="background: rgba(255,255,255,0.05); border-color: #333;">
+                            <button class="btn btn-primary rounded-end-pill px-4" type="submit">
+                                <i class="fas fa-search"></i>
                             </button>
                         </div>
                     </form>
                 </div>
             </div>
 
-            <p class="hero-text">@Localizer["HeroText"]</p>
-            <div class="hero-buttons">
-                <a asp-controller="Test" asp-action="Create" class="btn btn-primary btn-hero">
+            <div class="d-flex justify-content-center gap-3">
+                <a asp-controller="Test" asp-action="Create" class="btn btn-primary btn-lg rounded-pill px-4">
                     <i class="fas fa-plus-circle me-2"></i> @Localizer["Create New Test"]
                 </a>
-                <a asp-controller="Test" asp-action="Index" class="btn btn-outline-primary btn-hero">
+                <a asp-controller="Test" asp-action="Index" class="btn btn-outline-primary btn-lg rounded-pill px-4">
                     <i class="fas fa-compass me-2"></i> @Localizer["View All Tests"]
                 </a>
             </div>
@@ -44,29 +48,35 @@
     </div>
 </section>
 
-
-<div class="container mt-5">
-
+<div class="container mt-4">
     
     @if (User.Identity?.IsAuthenticated == true && Model?.UserCreatedTests?.Any() == true)
     {
-        <h2 class="section-title">@Localizer["YourCreatedTests"]</h2>
-        <div class="tests-grid">
+        <div class="d-flex align-items-center mb-4 mt-5">
+            <h2 class="h3 mb-0 me-3 border-start border-4 border-success ps-3">@Localizer["YourCreatedTests"]</h2>
+            <div class="flex-grow-1 border-bottom border-secondary opacity-25"></div>
+        </div>
+        
+        <div class="row g-4">
             @foreach (var test in Model.UserCreatedTests)
             {
-                <div class="test-card">
-                    <div class="test-card-inner">
-                        <div class="test-card-front">
-                            <div class="test-icon">
-                                <i class="fas fa-puzzle-piece"></i>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 bg-dark shadow-sm hover-elevate">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary">
+                                    <i class="fas fa-puzzle-piece fa-lg"></i>
+                                </div>
+                                <h5 class="card-title mb-0 text-truncate">@test.Name</h5>
                             </div>
-                            <h3 class="test-title">@test.Name</h3>
-                            <p class="test-description">@test.Description</p>
-                            <div class="test-actions">
-                                <a asp-controller="Test" asp-action="Details" asp-route-slug="@test.Slug" class="btn btn-sm btn-info">
+                            <p class="card-text text-muted small line-clamp-2">@test.Description</p>
+                        </div>
+                        <div class="card-footer border-top-0 bg-transparent pt-0 pb-3">
+                            <div class="d-grid gap-2 d-flex justify-content-between">
+                                <a asp-controller="Test" asp-action="Details" asp-route-slug="@test.Slug" class="btn btn-sm btn-outline-light flex-grow-1">
                                     <i class="fas fa-info-circle me-1"></i> @Localizer["Details"]
                                 </a>
-                                <a asp-controller="Play" asp-action="Index" asp-route-slug="@test.Slug" class="btn btn-sm btn-success">
+                                <a asp-controller="Play" asp-action="Index" asp-route-slug="@test.Slug" class="btn btn-sm btn-success flex-grow-1 text-dark fw-bold">
                                     <i class="fas fa-play me-1"></i> @Localizer["Play"]
                                 </a>
                             </div>
@@ -75,32 +85,33 @@
                 </div>
             }
         </div>
-        <div class="section-divider"></div>
     }
 
-    
-    <h2 class="section-title">@Localizer["Recently Created Tests"]</h2>
+    <div class="d-flex align-items-center mb-4 mt-5">
+        <h2 class="h3 mb-0 me-3 border-start border-4 border-primary ps-3">@Localizer["Recently Created Tests"]</h2>
+        <div class="flex-grow-1 border-bottom border-secondary opacity-25"></div>
+    </div>
+
     @if (Model?.RecentTests != null && Model.RecentTests.Any())
     {
-        <div class="tests-grid">
+        <div class="row g-4">
             @foreach (var test in Model.RecentTests)
             {
-                <div class="test-card">
-                    <div class="test-card-inner">
-                        <div class="test-card-front">
-                            <div class="test-icon">
-                                <i class="fas fa-star"></i>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title text-truncate mb-0" style="max-width: 80%;">@test.Name</h5>
+                                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill">
+                                    <i class="fas fa-star"></i>
+                                </span>
                             </div>
-                            <h3 class="test-title">@test.Name</h3>
-                            <p class="test-description">@test.Description</p>
-                            <div class="test-actions">
-                                <a asp-controller="Test" asp-action="Details" asp-route-slug="@test.Slug" class="btn btn-sm btn-outline-info">
-                                    <i class="fas fa-info-circle me-1"></i> @Localizer["Details"]
-                                </a>
-                                <a asp-controller="Play" asp-action="Index" asp-route-slug="@test.Slug" class="btn btn-sm btn-success">
-                                    <i class="fas fa-play me-1"></i> @Localizer["Play"]
-                                </a>
-                            </div>
+                            <p class="card-text text-muted line-clamp-3">@test.Description</p>
+                        </div>
+                        <div class="card-footer bg-transparent border-top-0 pt-0">
+                            <a asp-controller="Play" asp-action="Index" asp-route-slug="@test.Slug" class="btn btn-primary w-100 fw-bold">
+                                <i class="fas fa-play me-2"></i> @Localizer["Play Now"]
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -109,413 +120,31 @@
     }
     else
     {
-        <div class="no-tests">
-            <i class="fas fa-inbox"></i>
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-inbox fa-3x mb-3 opacity-50"></i>
             <p>@Localizer["No recent tests available. Why not create one?"]</p>
         </div>
     }
-
-    
-    <div class="footer-text">
-        <p>@Localizer["May the best option win!"]</p>
-    </div>
 </div>
 
 <style>
-    :root {
-        --primary: #8a2be2;
-        --secondary: #4a1e9e;
-        --accent: #ff3864;
-        --dark: #1a1a2e;
-        --darker: #0d0d1a;
-        --light: #f0f0f5;
-        --success: #00cc99;
-        --card-bg: rgba(26, 26, 46, 0.7);
+    .hover-elevate {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
-    
-    .hero-section {
-        background: linear-gradient(135deg, var(--darker), var(--dark));
-        position: relative;
-        overflow: hidden;
-        padding: 80px 0;
-    }
-
-    .hero-section::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='50' r='1' fill='%238a2be2' opacity='0.1'/%3E%3C/svg%3E");
-        opacity: 0.3;
-    }
-
-    .hero-content {
-        position: relative;
-        z-index: 2;
-    }
-
-    .hero-title {
-        font-size: 3.5rem;
-        font-weight: 800;
-        background: linear-gradient(45deg, var(--primary), var(--accent));
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        margin-bottom: 20px;
-        animation: fadeInDown 1s;
-    }
-
-    .hero-subtitle {
-        font-size: 1.5rem;
-        color: var(--light);
-        margin-bottom: 40px;
-        opacity: 0.9;
-        animation: fadeInUp 1s;
-    }
-
-    .hero-text {
-        color: var(--light);
-        margin: 30px 0;
-        opacity: 0.8;
-        font-size: 1.1rem;
-    }
-
-    
-    .search-form {
-        margin: 30px 0;
-    }
-
-    .search-input {
-        background: rgba(255, 255, 255, 0.08);
-        border: 2px solid rgba(255, 255, 255, 0.1);
-        color: var(--light);
-        padding: 15px 20px;
-        border-radius: 50px 0 0 50px;
-        border-right: none;
-        font-size: 1rem;
-    }
-
-    .search-input:focus {
-        background: rgba(255, 255, 255, 0.12);
-        border-color: var(--primary);
-        box-shadow: 0 0 15px rgba(138, 43, 226, 0.3);
-        color: var(--light);
-    }
-
-    .search-btn {
-        background: linear-gradient(45deg, var(--primary), var(--secondary));
-        color: white;
-        border: none;
-        border-radius: 0 50px 50px 0;
-        padding: 15px 25px;
-        transition: all 0.3s;
-    }
-
-    .search-btn:hover {
-        background: linear-gradient(45deg, var(--secondary), var(--primary));
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
-    }
-
-    
-    .hero-buttons {
-        margin-top: 40px;
-    }
-
-    .btn-hero {
-        padding: 12px 30px;
-        border-radius: 50px;
-        font-weight: 600;
-        font-size: 1.1rem;
-        margin: 0 10px;
-        transition: all 0.3s;
-    }
-
-    .btn-primary {
-        background: linear-gradient(45deg, var(--primary), var(--secondary));
-        border: none;
-    }
-
-    .btn-primary:hover {
-        background: linear-gradient(45deg, var(--secondary), var(--primary));
-        transform: translateY(-3px);
-        box-shadow: 0 10px 20px rgba(138, 43, 226, 0.4);
-    }
-
-    .btn-outline-primary {
-        border: 2px solid var(--primary);
-        color: var(--primary);
-        background: transparent;
-    }
-
-    .btn-outline-primary:hover {
-        background: var(--primary);
-        color: white;
-        transform: translateY(-3px);
-        box-shadow: 0 10px 20px rgba(138, 43, 226, 0.4);
-    }
-
-    
-    .section-title {
-        text-align: center;
-        font-size: 2.2rem;
-        font-weight: 700;
-        margin: 60px 0 40px;
-        color: var(--light);
-        position: relative;
-        padding-bottom: 15px;
-    }
-
-    .section-title::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 100px;
-        height: 4px;
-        background: linear-gradient(45deg, var(--primary), var(--accent));
-        border-radius: 2px;
-    }
-
-    .section-divider {
-        height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(138, 43, 226, 0.5), transparent);
-        margin: 50px 0;
-    }
-
-    
-    .tests-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 30px;
-        margin: 40px 0;
-    }
-
-    .test-card {
-        perspective: 1000px;
-        height: 280px;
-    }
-
-    .test-card-inner {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        transition: transform 0.6s;
-        transform-style: preserve-3d;
-    }
-
-    .test-card:hover .test-card-inner {
-        transform: rotateY(5deg) rotateX(5deg) translateY(-10px);
-    }
-
-    .test-card-front {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        backface-visibility: hidden;
-        background: var(--card-bg);
-        border-radius: 15px;
-        padding: 25px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        transition: all 0.3s;
-        overflow: hidden;
-    }
-
-    .test-card-front::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        left: -50%;
-        width: 200%;
-        height: 200%;
-        background: linear-gradient(45deg, transparent, rgba(138, 43, 226, 0.1), transparent);
-        transform: rotate(45deg);
-        animation: shimmer 6s infinite linear;
-        z-index: -1;
-    }
-
-    .test-card:hover .test-card-front {
-        box-shadow: 0 15px 40px rgba(138, 43, 226, 0.2);
+    .hover-elevate:hover {
         transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2) !important;
     }
-
-    .test-icon {
-        font-size: 2.5rem;
-        color: var(--primary);
-        margin-bottom: 15px;
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
-
-    .test-title {
-        font-size: 1.4rem;
-        font-weight: 600;
-        color: var(--light);
-        margin-bottom: 10px;
-    }
-
-    .test-description {
-        color: rgba(255, 255, 255, 0.7);
-        font-size: 0.95rem;
-        margin-bottom: 20px;
-        flex-grow: 1;
-    }
-
-    .test-actions {
-        display: flex;
-        gap: 10px;
-        justify-content: center;
-    }
-
-    .test-actions .btn {
-        border-radius: 20px;
-        padding: 8px 15px;
-        font-size: 0.9rem;
-        transition: all 0.3s;
-    }
-
-    .test-actions .btn:hover {
-        transform: translateY(-2px);
-    }
-
-    
-    .no-tests {
-        text-align: center;
-        padding: 60px 20px;
-        color: rgba(255, 255, 255, 0.5);
-    }
-
-    .no-tests i {
-        font-size: 4rem;
-        margin-bottom: 20px;
-        opacity: 0.3;
-    }
-
-    .no-tests p {
-        font-size: 1.2rem;
-    }
-
-    
-    .footer-text {
-        text-align: center;
-        margin: 60px 0 30px;
-        color: rgba(255, 255, 255, 0.6);
-        font-style: italic;
-    }
-
-    
-    @@keyframes fadeInDown {
-        from {
-            opacity: 0;
-            transform: translateY(-30px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    @@keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(30px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    @@keyframes shimmer {
-        0% { transform: rotate(45deg) translateX(-50%) translateY(-50%); }
-        100% { transform: rotate(45deg) translateX(50%) translateY(50%); }
-    }
-
-    
-    @@media (max-width: 768px) {
-        .hero-title {
-            font-size: 2.5rem;
-        }
-
-        .hero-subtitle {
-            font-size: 1.2rem;
-        }
-
-        .tests-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .hero-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .btn-hero {
-            margin: 5px 0;
-        }
-
-        .search-input {
-            border-radius: 50px;
-            border-right: 2px solid rgba(255, 255, 255, 0.1);
-            margin-bottom: 10px;
-        }
-
-        .search-btn {
-            border-radius: 50px;
-            width: 100%;
-        }
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 </style>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        
-        const cards = document.querySelectorAll('.test-card');
-        cards.forEach(card => {
-            card.addEventListener('mousemove', function(e) {
-                const x = e.offsetX;
-                const y = e.offsetY;
-                const centerX = this.offsetWidth / 2;
-                const centerY = this.offsetHeight / 2;
-
-                const angleY = (x - centerX) / 25;
-                const angleX = (centerY - y) / 25;
-
-                this.style.transform = `perspective(1000px) rotateY(${angleY}deg) rotateX(${angleX}deg) translateY(-10px)`;
-            });
-
-            card.addEventListener('mouseleave', function() {
-                this.style.transform = '';
-            });
-        });
-
-        
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.animation = 'fadeInUp 0.8s forwards';
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('.test-card, .section-title').forEach(el => {
-            el.style.opacity = '0';
-            observer.observe(el);
-        });
-    });
-</script>

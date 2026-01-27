@@ -4,97 +4,45 @@
 @using TourmentApp.Web.Resources
 @inject IStringLocalizer<SharedResource> Localizer
 
-
 @{
     ViewData["Title"] = Localizer["Login"];
 }
 
 <div class="auth-container">
-    <div class="particles" id="particles"></div>
-
     <div class="login-container">
-        <h2>@Localizer["Login"]</h2>
-
-        <div class="floating-icons">
-            <div class="floating-icon" style="top: 15%; left: 10%; animation: float 8s infinite ease-in-out;">❓</div>
-            <div class="floating-icon" style="top: 40%; right: 15%; animation: float 10s infinite ease-in-out;">✨</div>
-            <div class="floating-icon" style="bottom: 20%; left: 20%; animation: float 9s infinite ease-in-out;">🌟</div>
-            <div class="floating-icon" style="bottom: 30%; right: 10%; animation: float 7s infinite ease-in-out;">✅</div>
-        </div>
+        <h2 class="text-center mb-4 text-primary">@Localizer["Login"]</h2>
 
         <form asp-action="Login">
-            <div asp-validation-summary="ModelOnly" class="text-danger validation-summary"></div>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-            <div class="form-group">
-                <label asp-for="Username" class="control-label">@Localizer["Username"]</label>
-                <input asp-for="Username" class="form-control" placeholder="@Localizer["Enter your username"]" />
-                <span asp-validation-for="Username" class="text-danger"></span>
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label">@Localizer["Username"]</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-muted"><i class="fas fa-user"></i></span>
+                    <input asp-for="Username" class="form-control" placeholder="@Localizer["Enter your username"]" />
+                </div>
+                <span asp-validation-for="Username" class="text-danger small"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Password" class="control-label">@Localizer["Password"]</label>
-                <input asp-for="Password" class="form-control" placeholder="@Localizer["Enter your password"]" />
-                <span asp-validation-for="Password" class="text-danger"></span>
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label">@Localizer["Password"]</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-muted"><i class="fas fa-lock"></i></span>
+                    <input asp-for="Password" class="form-control" placeholder="@Localizer["Enter your password"]" />
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
             </div>
 
-            <div class="form-group">
-                <input type="submit" value="@Localizer["Login"]" class="btn-primary" />
+            <div class="d-grid mb-3">
+                <input type="submit" value="@Localizer["Login"]" class="btn btn-primary btn-lg fw-bold" />
+            </div>
+            
+            <div class="text-center">
+                 <p class="text-muted">
+                    @Localizer["Don't have an account?"] 
+                    <a asp-action="Register" class="text-primary text-decoration-none fw-bold">@Localizer["Register here"]</a>
+                </p>
             </div>
         </form>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const particles = document.getElementById('particles');
-            if (particles) {
-                const colors = ['#8a2be2', '#4a1e9e', '#ff3864', '#00cc99'];
-
-                for (let i = 0; i < 50; i++) {
-                    const particle = document.createElement('div');
-                    particle.style.position = 'absolute';
-                    particle.style.width = Math.random() * 5 + 2 + 'px';
-                    particle.style.height = particle.style.width;
-                    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
-                    particle.style.borderRadius = '50%';
-                    particle.style.top = Math.random() * 100 + 'vh';
-                    particle.style.left = Math.random() * 100 + 'vw';
-                    particle.style.opacity = Math.random() * 0.5 + 0.1;
-                    particle.style.zIndex = -1; // Ensure particles are in the background
-
-                    particles.appendChild(particle);
-
-                    animateParticle(particle);
-                }
-
-                function animateParticle(el) {
-                    const x = Math.random() * 100;
-                    const y = Math.random() * 100;
-                    const duration = Math.random() * 10 + 10;
-
-                    el.animate([
-                        { transform: `translate(0, 0)` },
-                        { transform: `translate(${x}vw, ${y}vh)` }
-                    ], {
-                        duration: duration * 1000,
-                        iterations: Infinity,
-                        direction: 'alternate',
-                        easing: 'ease-in-out'
-                    });
-                }
-            }
-
-            const inputs = document.querySelectorAll('.form-control');
-            inputs.forEach(input => {
-                input.addEventListener('focus', function() {
-                    this.parentElement.style.transform = 'scale(1.02)';
-                });
-
-                input.addEventListener('blur', function() {
-                    this.parentElement.style.transform = 'scale(1)';
-                });
-            });
-        });
-    </script>
-}
